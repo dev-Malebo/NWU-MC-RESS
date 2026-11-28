@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Residences — FindMyRes</title>
+<meta name="description" content="Sign in to save, compare and track the NWU Mahikeng residences you're interested in.">
+<meta name="theme-color" content="#6b46c0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+  :root { --ink:#1a102f; --ink2:#2c1b55; --muted:#534b6e; --soft:#6b5b8c; --purple:#6b46c0; --line:#e9deff; --line2:#f0e9ff; --chip:#f5f3ff; --ok:#16a34a; --err:#dc2626; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#f7f3ff; font-family:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif; color:var(--ink); padding:24px 20px; }
+  .container { max-width:900px; margin:0 auto; }
+
+  /* top bar */
+  .site-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 4px 14px; margin-bottom:8px; border-bottom:1px solid var(--line); }
+  .site-topbar .brand { display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:.9rem; color:#2d1f54; text-decoration:none; }
+  .site-topbar .brand .icon { width:1.1rem; height:1.1rem; color:var(--purple); }
+  .top-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .top-links a, .top-links button { font-size:.78rem; font-weight:600; color:var(--purple); text-decoration:none; background:var(--chip); border:1px solid #e0d4ff; padding:6px 12px; border-radius:999px; cursor:pointer; font-family:inherit; }
+  .top-links a:hover, .top-links button:hover { background:#ede9fe; }
+  .top-links a.here { background:linear-gradient(135deg,#2d1f54,#6b46c0); color:#fff; border-color:transparent; }
+
+  /* hero */
+  .hero { margin:26px 0 28px; text-align:center; }
+  h1 { display:flex; justify-content:center; flex-wrap:wrap; align-items:center; gap:14px; font-size:2rem; font-weight:700; letter-spacing:-.3px; background:linear-gradient(135deg,#3b2a6b,#6b46c0,#9b6bff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h1 .icon { width:1.7rem; height:1.7rem; color:var(--purple); }
+  h1 span { background:#ede7ff; color:#5a3e9b; font-size:1rem; font-weight:600; padding:4px 14px; border-radius:40px; box-shadow:inset 0 0 0 1px rgba(107,70,193,.2); -webkit-text-fill-color:#5a3e9b; }
+  .subhead { color:#4c3b73; margin-top:10px; font-weight:500; font-size:.92rem; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; line-height:1.4; }
+  .subhead .icon { width:1.05rem; height:1.05rem; color:var(--purple); flex-shrink:0; }
+
+  /* cards */
+  .card { background:#fff; border:1px solid var(--line2); border-radius:28px; padding:22px 24px; margin-bottom:20px; box-shadow:0 8px 18px rgba(72,45,128,.06); }
+  h2 { font-size:1.15rem; font-weight:800; color:var(--ink2); margin-bottom:10px; }
+  label { display:block; font-size:.78rem; font-weight:600; color:var(--soft); margin:12px 0 5px; }
+  input, select, textarea { width:100%; padding:12px 16px; border-radius:16px; border:1px solid #d9cbfc; background:#fff; color:var(--ink); font:inherit; font-size:.92rem; outline:none; transition:.2s; }
+  input:focus, select:focus, textarea:focus { border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.2); }
+  input::placeholder, textarea::placeholder { color:#9a8fb8; }
+  textarea { min-height:70px; resize:vertical; }
+
+  /* buttons */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; font-family:inherit; font-size:.85rem; font-weight:600; padding:10px 18px; border-radius:999px; cursor:pointer; border:1px solid #e0d4ff; background:var(--chip); color:var(--purple); transition:transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .btn:hover { background:#ede9fe; }
+  .btn:disabled { opacity:.6; cursor:default; }
+  .btn.primary { background:linear-gradient(135deg,#2d1f54 0%,#6b46c0 100%); color:#fff; border-color:rgba(255,255,255,.15); box-shadow:0 4px 14px rgba(45,31,84,.3); }
+  .btn.primary:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(45,31,84,.4); }
+  .btn.sec { background:var(--chip); color:var(--purple); }
+  .btn.danger { background:#fff; color:var(--err); border-color:#fecaca; }
+  .btn.danger:hover { background:#fef2f2; }
+
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  .msg { font-size:.85rem; margin-top:10px; min-height:1em; font-weight:500; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .muted { color:var(--soft); font-size:.85rem; line-height:1.5; }
+
+  /* search results */
+  .results { margin-top:10px; max-height:300px; overflow:auto; }
+  .res { padding:12px 16px; border-radius:20px; border:1px solid var(--line2); background:#fcfaff; margin-top:8px; display:flex; gap:10px; align-items:center; justify-content:space-between; transition:.2s; }
+  .res:hover { border-color:#cdb8ff; background:#fff; }
+  .res .n { font-weight:700; color:var(--ink2); } .res .a { color:var(--muted); font-size:.8rem; margin-top:2px; }
+
+  /* saved list */
+  .saved { background:#fcfaff; border:1px solid var(--line); border-radius:24px; padding:18px 20px; margin-top:14px; }
+  .saved h3 { font-size:1.1rem; font-weight:800; color:var(--ink2); } .saved .a { color:var(--muted); font-size:.82rem; margin:4px 0 8px; line-height:1.45; }
+  .pill { display:inline-block; font-size:.72rem; font-weight:700; padding:4px 12px; border-radius:30px; background:#e8defe; color:#503c9e; margin-right:6px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 6px; }
+  .tabs button { background:var(--chip); border:1px solid #e0d4ff; color:var(--purple); border-radius:999px; padding:7px 14px; cursor:pointer; font:inherit; font-size:.8rem; font-weight:600; }
+  .tabs button:hover { background:#ede9fe; }
+  .tabs button.on { background:linear-gradient(135deg,#2d1f54,#6b46c0); color:#fff; border-color:transparent; }
+  .hidden { display:none !important; }
+
+  footer.site-footer { text-align:center; padding:20px 16px 28px; color:#6b5b8c; font-size:.82rem; line-height:1.5; }
+  @media (max-width:640px){ body { padding:16px 12px; } h1 { font-size:1.45rem; gap:8px; } h1 span { font-size:.8rem; padding:3px 10px; } .grid2 { grid-template-columns:1fr; } .card { padding:18px 16px; border-radius:24px; } }
+</style>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="site-topbar">
+    <a class="brand" href="index.html"><i data-lucide="home" class="icon"></i> NWU Mahikeng Residences</a>
+    <nav class="top-links" aria-label="Site pages">
+      <a href="index.html">All residences</a>
+      <a href="map.html">Map</a>
+      <a class="here" aria-current="page" href="student.html">My saved</a>
+      <button type="button" class="hidden" id="outBtn">Sign out</button>
+    </nav>
+  </div>
+  <div class="hero">
+    <h1><i data-lucide="heart" class="icon"></i> My Residences <span><i data-lucide="bookmark" class="icon" style="width:1rem;height:1rem"></i> Your shortlist</span></h1>
+    <div class="subhead"><i data-lucide="badge-check" class="icon"></i><span>Save, compare and track the residences you're interested in</span></div>
+  </div>
+<main>
+  <!-- Sign in -->
+  <section class="card" id="gate">
+    <h2 id="gateTitle">Sign in to save residences</h2>
+    <p class="muted">Keep a shortlist, add notes and track where you've applied. Your list follows you on any device.</p>
+    <button type="button" class="btn primary" id="googleBtn" style="width:100%;margin-top:6px">Continue with Google</button>
+    <p class="muted" style="text-align:center;margin:12px 0 0">or use your email</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6">
+    <div class="row">
+      <button type="button" class="btn primary" id="loginBtn">Sign in</button>
+      <button type="button" class="btn sec" id="signupBtn">Create account</button>
+      <button type="button" class="btn sec" id="resetBtn">Forgot password?</button>
+    </div>
+    <div class="msg" id="gateMsg"></div>
+  </section>
+
+  <!-- Signed in -->
+  <section id="app" class="hidden">
+    <div class="card">
+      <h2>Add a residence</h2>
+      <label for="q">Search by name, street or area</label>
+      <input id="q" type="search" placeholder="e.g. Lebone, Unit 5, Mosetlhi" autocomplete="off">
+      <div class="results" id="results"></div>
+    </div>
+    <div class="card">
+      <h2>My list <span class="muted" id="count"></span></h2>
+      <p class="muted" id="who"></p>
+      <div class="tabs" id="tabs"></div>
+      <div id="savedList"><p class="muted">Loading…</p></div>
+    </div>
+  </section>
+</main>
+  <footer class="site-footer">NWU accredited off-campus residences · FindMyRes</footer>
+</div>
+
+<script>
+  const firebaseConfig = { apiKey:"AIzaSyD7QHVH5hT0eURqXsJ0EXO_-BXUge5Iq_M", authDomain:"nwu-residences-81b8b.firebaseapp.com", projectId:"nwu-residences-81b8b", storageBucket:"nwu-residences-81b8b.firebasestorage.app", messagingSenderId:"979946386540", appId:"1:979946386540:web:da1c423bdf9be046445449", measurementId:"G-T1MY4MEC4J" };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth(), db = firebase.firestore();
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const encodeKey = k => encodeURIComponent(k).replace(/%/g, "_").slice(0, 1400);
+  const STATUSES = [["interested","Interested"],["contacted","Contacted landlord"],["viewing","Viewing booked"],["applied","Applied"],["accepted","Accepted"],["declined","Not for me"]];
+  const STATUS_LABEL = Object.fromEntries(STATUSES);
+  function msg(t, kind) { $("gateMsg").textContent = t || ""; $("gateMsg").className = "msg " + (kind || "err"); }
+
+  // ---- Residence data: catalog + map pins (pin-fixes.json + live admin fixes) ----
+  let catalog = [], byKey = {}, pins = {};
+  const dataReady = (async () => {
+    const [c, p] = await Promise.all([
+      fetch("residences-catalog.json").then(r => r.json()).catch(() => []),
+      fetch("pin-fixes.json", { cache:"no-cache" }).then(r => r.json()).catch(() => ({}))
+    ]);
+    catalog = c; pins = p;
+    catalog.forEach(r => { byKey[r.key] = r; r._hay = (r.name + " " + r.address).toLowerCase(); });
+    try { const s = await db.collection("pin_overrides").get(); s.forEach(d => { const x = d.data(); if (x.key) pins[x.key] = Object.assign({}, pins[x.key], x); }); } catch (e) {}
+  })();
+  const pinOf = key => { const [n, a] = key.split("||"); return pins[n + "|" + (a || "")] || null; };
+  const dirUrl = key => { const p = pinOf(key); const [n, a] = key.split("||"); const dest = p ? p.lat + "," + p.lon : (a || n) + ", Mahikeng, South Africa"; return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest) + "&travelmode=driving"; };
+
+  // ---- Auth ----
+  $("googleBtn").onclick = async () => { msg(""); try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else msg(friendly(e)); } };
+  $("loginBtn").onclick = async () => { msg(""); try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("pw").value); } catch (e) { msg(friendly(e)); } };
+  $("signupBtn").onclick = async () => { msg(""); try { const c = await auth.createUserWithEmailAndPassword($("email").value.trim(), $("pw").value); c.user.sendEmailVerification().catch(() => {}); } catch (e) { msg(friendly(e)); } };
+  $("resetBtn").onclick = async () => { const em = $("email").value.trim(); if (!em) return msg("Type your email first, then tap Forgot password."); try { await auth.sendPasswordResetEmail(em); msg("Password reset email sent. Check your inbox.", "ok"); } catch (e) { msg(friendly(e)); } };
+  $("outBtn").onclick = () => auth.signOut();
+  function friendly(e) {
+    const m = { "auth/invalid-credential":"Wrong email or password.", "auth/wrong-password":"Wrong email or password.", "auth/user-not-found":"No account with that email — tap Create account.", "auth/email-already-in-use":"That email already has an account — tap Sign in.", "auth/weak-password":"Use at least 6 characters for your password.", "auth/invalid-email":"That email doesn't look right.", "auth/popup-closed-by-user":"Google sign-in was closed before finishing.", "auth/operation-not-allowed":"This sign-in method isn't switched on yet." };
+    return m[e.code] || e.message || "Something went wrong.";
+  }
+
+  let user = null, saved = [], unsub = null, filter = "all";
+  auth.onAuthStateChanged(async u => {
+    user = u && !u.isAnonymous ? u : null;
+    if (unsub) { unsub(); unsub = null; }
+    $("gate").classList.toggle("hidden", !!user); $("app").classList.toggle("hidden", !user); $("outBtn").classList.toggle("hidden", !user);
+    if (!user) return;
+    $("who").textContent = "Signed in as " + (user.email || user.displayName || "student");
+    await dataReady;
+    const add = new URLSearchParams(location.search).get("add");
+    if (add && byKey[add]) { await saveRes(add); history.replaceState(null, "", "student.html"); }
+    unsub = db.collection("student_saves").doc(user.uid).collection("items").orderBy("savedAt", "desc").onSnapshot(s => {
+      saved = []; s.forEach(d => saved.push({ id:d.id, ...d.data() })); renderSaved(); renderResults();
+    }, e => { $("savedList").innerHTML = `<p class="msg err">Couldn't load your list: ${esc(e.message)}</p>`; });
+  });
+
+  // ---- Search & add ----
+  let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(renderResults, 150); });
+  function renderResults() {
+    const q = $("q").value.trim().toLowerCase(), box = $("results");
+    if (q.length < 2) { box.innerHTML = ""; return; }
+    const savedKeys = new Set(saved.map(s => s.key));
+    const hits = catalog.filter(r => r._hay.includes(q)).slice(0, 25);
+    box.innerHTML = hits.length ? hits.map(r => { const p = pinOf(r.key); return `<div class="res"><div><div class="n">${esc(r.name)}</div><div class="a">${esc(r.address)}${p && p.km != null ? " · " + p.km + " km from campus" : ""}</div></div>
+      ${savedKeys.has(r.key) ? '<span class="pill">Saved ✓</span>' : `<button type="button" class="btn primary" data-add="${esc(r.key)}">♥ Save</button>`}</div>`; }).join("") : '<p class="muted">No residence matches that.</p>';
+  }
+  $("results").addEventListener("click", async e => { const b = e.target.closest("[data-add]"); if (!b) return; b.disabled = true; await saveRes(b.dataset.add); });
+  async function saveRes(key) {
+    const r = byKey[key]; if (!r || !user) return;
+    const p = pinOf(key);
+    await db.collection("student_saves").doc(user.uid).collection("items").doc(encodeKey(key)).set({
+      key, name:r.name, address:r.address, phone:r.phone || "", email:r.email || "", km: p && p.km != null ? p.km : null,
+      status:"interested", note:"", rank:0, savedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge:true });
+  }
+
+  // ---- Manage list ----
+  function renderSaved() {
+    $("count").textContent = saved.length ? "(" + saved.length + ")" : "";
+    const counts = {}; saved.forEach(s => counts[s.status] = (counts[s.status] || 0) + 1);
+    $("tabs").innerHTML = [["all","All"]].concat(STATUSES).filter(([k]) => k === "all" || counts[k]).map(([k, l]) => `<button type="button" data-f="${k}" class="${filter === k ? "on" : ""}">${l} ${k === "all" ? saved.length : counts[k]}</button>`).join("");
+    const list = saved.filter(s => filter === "all" || s.status === filter);
+    if (!saved.length) { $("savedList").innerHTML = '<p class="muted">Nothing saved yet. Search above, or tap ♥ Save on the map.</p>'; return; }
+    $("savedList").innerHTML = list.map(s => `<div class="saved" data-id="${esc(s.id)}">
+      <h3>${esc(s.name)}</h3><div class="a">${esc(s.address)}</div>
+      <div>${s.km != null ? `<span class="pill">${s.km} km from campus</span>` : ""}<span class="pill">${esc(STATUS_LABEL[s.status] || "Interested")}</span></div>
+      <div class="grid2">
+        <div><label>Status</label><select data-k="status">${STATUSES.map(([k, l]) => `<option value="${k}"${s.status === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div><label>My rating (1–5)</label><select data-k="rank"><option value="0">—</option>${[1,2,3,4,5].map(n => `<option value="${n}"${+s.rank === n ? " selected" : ""}>${"★".repeat(n)}</option>`).join("")}</select></div>
+      </div>
+      <label>My notes (price, viewing date, what the landlord said…)</label><textarea data-k="note" maxlength="1000">${esc(s.note || "")}</textarea>
+      <div class="row">
+        <a class="btn sec" href="${dirUrl(s.key)}" target="_blank" rel="noopener">🗺️ Directions from me</a>
+        <a class="btn sec" href="map.html?q=${encodeURIComponent(s.name)}">📍 On map</a>
+        ${s.phone ? `<a class="btn sec" href="tel:0${esc(String(s.phone).replace(/\D/g, "").replace(/^0/, ""))}">📞 Call</a>` : ""}
+        ${s.email ? `<a class="btn sec" href="mailto:${esc(s.email)}">✉️ Email</a>` : ""}
+        <button type="button" class="btn danger" data-del>Remove</button>
+        <span class="muted" data-saved></span>
+      </div></div>`).join("") || '<p class="muted">Nothing in this group.</p>';
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; renderSaved(); } });
+  const ref = id => db.collection("student_saves").doc(user.uid).collection("items").doc(id);
+  $("savedList").addEventListener("change", async e => {
+    const el = e.target.closest("[data-k]"), card = e.target.closest(".saved"); if (!el || !card) return;
+    const val = el.dataset.k === "rank" ? +el.value : el.value.slice(0, 1000);
+    try { await ref(card.dataset.id).update({ [el.dataset.k]: val, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); const t = card.querySelector("[data-saved]"); if (t) t.textContent = "Saved ✓"; }
+    catch (err) { alert("Couldn't save: " + err.message); }
+  });
+  $("savedList").addEventListener("click", async e => {
+    if (!e.target.closest("[data-del]")) return; const card = e.target.closest(".saved");
+    if (confirm("Remove this residence from your list?")) await ref(card.dataset.id).delete();
+  });
+</script>
+<script>if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>
