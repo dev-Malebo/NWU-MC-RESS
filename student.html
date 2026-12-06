@@ -100,7 +100,7 @@
   <section class="card" id="gate">
     <h2 id="gateTitle">Sign in to save residences</h2>
     <p class="muted">Keep a shortlist, add notes and track where you've applied. Your list follows you on any device.</p>
-    <div class="msg ok" id="nwuNote" style="display:block">🎓 Only NWU students can save residences. Use your student email, e.g. <b>12345678@mynwu.co.za</b>. After creating an account, open the verification link we email you before you can save.</div>
+    <div class="msg ok" id="nwuNote" style="display:block">🎓 Only NWU students can save residences. Use your student email, e.g. <b>12345678@mynwu.ac.za</b>. After creating an account, open the verification link we email you before you can save.</div>
     <div id="verifyBox" class="hidden">
       <p class="msg err" style="display:block">📧 Verify your email first. We sent a link to <b id="verifyEmail"></b>. Open it (check Junk/Spam too), then tap “I've verified”.</p>
       <div class="row">
@@ -110,7 +110,7 @@
       </div>
     </div>
     <div id="loginBox">
-    <label for="email">NWU student email</label><input id="email" type="email" autocomplete="email" placeholder="studentnumber@mynwu.co.za" inputmode="email">
+    <label for="email">NWU student email</label><input id="email" type="email" autocomplete="email" placeholder="studentnumber@mynwu.ac.za" inputmode="email">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6">
     <div class="row">
       <button type="button" class="btn primary" id="loginBtn">Sign in</button>
@@ -153,7 +153,7 @@
   if (pendingAdd) {
     const pendingName = pendingAdd.split("||")[0] || "this residence";
     $("gateTitle").textContent = "Sign in to save " + pendingName;
-    $("nwuNote").innerHTML = `🎓 To save <b>${esc(pendingName)}</b>, sign in or create an account with your NWU student email: <b>studentnumber@mynwu.co.za</b> (for example <b>12345678@mynwu.co.za</b>). You must open the verification link we email you before the residence can be saved.`;
+    $("nwuNote").innerHTML = `🎓 To save <b>${esc(pendingName)}</b>, sign in or create an account with your NWU student email: <b>studentnumber@mynwu.ac.za</b> (for example <b>12345678@mynwu.ac.za</b>). You must open the verification link we email you before the residence can be saved.`;
   }
   function msg(t, kind) { $("gateMsg").textContent = t || ""; $("gateMsg").className = "msg " + (kind || "err"); }
 
@@ -172,12 +172,12 @@
   const dirUrl = key => { const p = pinOf(key); const [n, a] = key.split("||"); const dest = p ? p.lat + "," + p.lon : (a || n) + ", Mahikeng, South Africa"; return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest) + "&travelmode=driving"; };
 
   // ---- Auth ----
-  // Must match the Firestore rule isNwuStudent(): 6-10 digit student number @mynwu.co.za, verified.
-  const NWU_RE = /^[0-9]{6,10}@mynwu\.co\.za$/;
+  // Must match the Firestore rule isNwuStudent(): 6-10 digit student number @mynwu.ac.za, verified.
+  const NWU_RE = /^[0-9]{6,10}@mynwu\.ac\.za$/;
   function nwuEmailOk() {
     const em = $("email").value.trim().toLowerCase(); $("email").value = em;
     if (!em) { msg("Type your NWU student email first."); return false; }
-    if (!NWU_RE.test(em)) { msg("Use your NWU student email: your student number followed by @mynwu.co.za (e.g. 12345678@mynwu.co.za)."); return false; }
+    if (!NWU_RE.test(em)) { msg("Use your NWU student email: your student number followed by @mynwu.ac.za (e.g. 12345678@mynwu.ac.za)."); return false; }
     return true;
   }
   $("verifiedBtn").onclick = async () => { msg(""); const u = auth.currentUser; if (!u) return; await u.reload(); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); location.reload(); } else msg("Not verified yet. Open the link in your NWU inbox, then try again."); };
@@ -197,7 +197,7 @@
     if (unsub) { unsub(); unsub = null; }
     const real = u && !u.isAnonymous ? u : null;
     const nwu = !!(real && real.email && NWU_RE.test(real.email.toLowerCase()));
-    if (real && !nwu) { await auth.signOut(); msg("Only NWU student emails (studentnumber@mynwu.co.za) can use this page."); return; }
+    if (real && !nwu) { await auth.signOut(); msg("Only NWU student emails (studentnumber@mynwu.ac.za) can use this page."); return; }
     const needVerify = nwu && !real.emailVerified;
     $("verifyBox").classList.toggle("hidden", !needVerify); $("loginBox").classList.toggle("hidden", needVerify);
     if (needVerify) $("verifyEmail").textContent = real.email;
