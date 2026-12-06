@@ -100,14 +100,23 @@
   <section class="card" id="gate">
     <h2 id="gateTitle">Sign in to save residences</h2>
     <p class="muted">Keep a shortlist, add notes and track where you've applied. Your list follows you on any device.</p>
-    <button type="button" class="btn primary" id="googleBtn" style="width:100%;margin-top:6px">Continue with Google</button>
-    <p class="muted" style="text-align:center;margin:12px 0 0">or use your email</p>
-    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <div class="msg ok" id="nwuNote" style="display:block">🎓 Only NWU students can save residences. Use your student email, e.g. <b>12345678@mynwu.co.za</b>. After creating an account, open the verification link we email you before you can save.</div>
+    <div id="verifyBox" class="hidden">
+      <p class="msg err" style="display:block">📧 Verify your email first. We sent a link to <b id="verifyEmail"></b>. Open it (check Junk/Spam too), then tap “I've verified”.</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="verifiedBtn">I've verified</button>
+        <button type="button" class="btn sec" id="resendBtn">Resend email</button>
+        <button type="button" class="btn sec" id="verifyOutBtn">Use another email</button>
+      </div>
+    </div>
+    <div id="loginBox">
+    <label for="email">NWU student email</label><input id="email" type="email" autocomplete="email" placeholder="studentnumber@mynwu.co.za" inputmode="email">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6">
     <div class="row">
       <button type="button" class="btn primary" id="loginBtn">Sign in</button>
       <button type="button" class="btn sec" id="signupBtn">Create account</button>
       <button type="button" class="btn sec" id="resetBtn">Forgot password?</button>
+    </div>
     </div>
     <div class="msg" id="gateMsg"></div>
   </section>
@@ -140,6 +149,12 @@
   const encodeKey = k => encodeURIComponent(k).replace(/%/g, "_").slice(0, 1400);
   const STATUSES = [["interested","Interested"],["contacted","Contacted landlord"],["viewing","Viewing booked"],["applied","Applied"],["accepted","Accepted"],["declined","Not for me"]];
   const STATUS_LABEL = Object.fromEntries(STATUSES);
+  const pendingAdd = new URLSearchParams(location.search).get("add");
+  if (pendingAdd) {
+    const pendingName = pendingAdd.split("||")[0] || "this residence";
+    $("gateTitle").textContent = "Sign in to save " + pendingName;
+    $("nwuNote").innerHTML = `🎓 To save <b>${esc(pendingName)}</b>, sign in or create an account with your NWU student email: <b>studentnumber@mynwu.co.za</b> (for example <b>12345678@mynwu.co.za</b>). You must open the verification link we email you before the residence can be saved.`;
+  }
   function msg(t, kind) { $("gateMsg").textContent = t || ""; $("gateMsg").className = "msg " + (kind || "err"); }
 
   // ---- Residence data: catalog + map pins (pin-fixes.json + live admin fixes) ----
@@ -157,10 +172,20 @@
   const dirUrl = key => { const p = pinOf(key); const [n, a] = key.split("||"); const dest = p ? p.lat + "," + p.lon : (a || n) + ", Mahikeng, South Africa"; return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest) + "&travelmode=driving"; };
 
   // ---- Auth ----
-  $("googleBtn").onclick = async () => { msg(""); try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else msg(friendly(e)); } };
-  $("loginBtn").onclick = async () => { msg(""); try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("pw").value); } catch (e) { msg(friendly(e)); } };
-  $("signupBtn").onclick = async () => { msg(""); try { const c = await auth.createUserWithEmailAndPassword($("email").value.trim(), $("pw").value); c.user.sendEmailVerification().catch(() => {}); } catch (e) { msg(friendly(e)); } };
-  $("resetBtn").onclick = async () => { const em = $("email").value.trim(); if (!em) return msg("Type your email first, then tap Forgot password."); try { await auth.sendPasswordResetEmail(em); msg("Password reset email sent. Check your inbox.", "ok"); } catch (e) { msg(friendly(e)); } };
+  // Must match the Firestore rule isNwuStudent(): 6-10 digit student number @mynwu.co.za, verified.
+  const NWU_RE = /^[0-9]{6,10}@mynwu\.co\.za$/;
+  function nwuEmailOk() {
+    const em = $("email").value.trim().toLowerCase(); $("email").value = em;
+    if (!em) { msg("Type your NWU student email first."); return false; }
+    if (!NWU_RE.test(em)) { msg("Use your NWU student email: your student number followed by @mynwu.co.za (e.g. 12345678@mynwu.co.za)."); return false; }
+    return true;
+  }
+  $("verifiedBtn").onclick = async () => { msg(""); const u = auth.currentUser; if (!u) return; await u.reload(); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); location.reload(); } else msg("Not verified yet. Open the link in your NWU inbox, then try again."); };
+  $("resendBtn").onclick = async () => { const u = auth.currentUser; if (!u) return; try { await u.sendEmailVerification(); msg("Verification email sent again. Check your inbox and Junk folder.", "ok"); } catch (e) { msg(e.code === "auth/too-many-requests" ? "Please wait a few minutes before resending." : friendly(e)); } };
+  $("verifyOutBtn").onclick = () => auth.signOut();
+  $("loginBtn").onclick = async () => { msg(""); if (!nwuEmailOk()) return; try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("pw").value); } catch (e) { msg(friendly(e)); } };
+  $("signupBtn").onclick = async () => { msg(""); if (!nwuEmailOk()) return; try { const c = await auth.createUserWithEmailAndPassword($("email").value.trim(), $("pw").value); await c.user.sendEmailVerification().catch(() => {}); } catch (e) { msg(friendly(e)); } };
+  $("resetBtn").onclick = async () => { if (!nwuEmailOk()) return; const em = $("email").value; try { await auth.sendPasswordResetEmail(em); msg("Password reset email sent. Check your inbox.", "ok"); } catch (e) { msg(friendly(e)); } };
   $("outBtn").onclick = () => auth.signOut();
   function friendly(e) {
     const m = { "auth/invalid-credential":"Wrong email or password.", "auth/wrong-password":"Wrong email or password.", "auth/user-not-found":"No account with that email — tap Create account.", "auth/email-already-in-use":"That email already has an account — tap Sign in.", "auth/weak-password":"Use at least 6 characters for your password.", "auth/invalid-email":"That email doesn't look right.", "auth/popup-closed-by-user":"Google sign-in was closed before finishing.", "auth/operation-not-allowed":"This sign-in method isn't switched on yet." };
@@ -169,14 +194,28 @@
 
   let user = null, saved = [], unsub = null, filter = "all";
   auth.onAuthStateChanged(async u => {
-    user = u && !u.isAnonymous ? u : null;
     if (unsub) { unsub(); unsub = null; }
+    const real = u && !u.isAnonymous ? u : null;
+    const nwu = !!(real && real.email && NWU_RE.test(real.email.toLowerCase()));
+    if (real && !nwu) { await auth.signOut(); msg("Only NWU student emails (studentnumber@mynwu.co.za) can use this page."); return; }
+    const needVerify = nwu && !real.emailVerified;
+    $("verifyBox").classList.toggle("hidden", !needVerify); $("loginBox").classList.toggle("hidden", needVerify);
+    if (needVerify) $("verifyEmail").textContent = real.email;
+    user = nwu && real.emailVerified ? real : null;
     $("gate").classList.toggle("hidden", !!user); $("app").classList.toggle("hidden", !user); $("outBtn").classList.toggle("hidden", !user);
     if (!user) return;
     $("who").textContent = "Signed in as " + (user.email || user.displayName || "student");
     await dataReady;
-    const add = new URLSearchParams(location.search).get("add");
-    if (add && byKey[add]) { await saveRes(add); history.replaceState(null, "", "student.html"); }
+    const add = pendingAdd;
+    if (add && byKey[add]) {
+      try {
+        await saveRes(add);
+        history.replaceState(null, "", "student.html");
+        $("who").textContent = "Saved " + byKey[add].name + " to your list · Signed in as " + user.email;
+      } catch (e) {
+        alert("Couldn't save this residence: " + (e.message || "Please try again."));
+      }
+    }
     unsub = db.collection("student_saves").doc(user.uid).collection("items").orderBy("savedAt", "desc").onSnapshot(s => {
       saved = []; s.forEach(d => saved.push({ id:d.id, ...d.data() })); renderSaved(); renderResults();
     }, e => { $("savedList").innerHTML = `<p class="msg err">Couldn't load your list: ${esc(e.message)}</p>`; });
@@ -208,7 +247,7 @@
     const counts = {}; saved.forEach(s => counts[s.status] = (counts[s.status] || 0) + 1);
     $("tabs").innerHTML = [["all","All"]].concat(STATUSES).filter(([k]) => k === "all" || counts[k]).map(([k, l]) => `<button type="button" data-f="${k}" class="${filter === k ? "on" : ""}">${l} ${k === "all" ? saved.length : counts[k]}</button>`).join("");
     const list = saved.filter(s => filter === "all" || s.status === filter);
-    if (!saved.length) { $("savedList").innerHTML = '<p class="muted">Nothing saved yet. Search above, or tap ♥ Save on the map.</p>'; return; }
+    if (!saved.length) { $("savedList").innerHTML = '<p class="muted">Nothing saved yet. Search above, or tap ♥ Save on any residence or the map.</p>'; return; }
     $("savedList").innerHTML = list.map(s => `<div class="saved" data-id="${esc(s.id)}">
       <h3>${esc(s.name)}</h3><div class="a">${esc(s.address)}</div>
       <div>${s.km != null ? `<span class="pill">${s.km} km from campus</span>` : ""}<span class="pill">${esc(STATUS_LABEL[s.status] || "Interested")}</span></div>
