@@ -387,6 +387,23 @@
         .dir-btn:hover {
             background: #1557b0;
         }
+        .save-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #2d1f54, #6b46c0);
+            color: #fff !important;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .save-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(107, 70, 192, 0.25);
+        }
         .contact-row {
             display: flex;
             flex-wrap: wrap;
@@ -1442,6 +1459,20 @@
     // ========================================================================
 
     const RESIDENCE_PHOTOS_EXACT = {
+      // --- MOMMYS STUDENTS HOUSE ---
+      "MOMMYS STUDENTS HOUSE||24 HAVENGA STREET  GOLFVIEW MAHIKENG  NORTH WEST  2745": [
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-01.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-01_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 1" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-02.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-02_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 2" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-03.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-03_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 3" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-04.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-04_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 4" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-05.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-05_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 5" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-06.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-06_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 6" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-07.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-07_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 7" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-08.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-08_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 8" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-09.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-09_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 9" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-10.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-10_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 10" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/mommys-student-house-11.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/mommys-student-house-11_t.jpg", alt: "MOMMYS STUDENTS HOUSE photo 11" },
+      ],
       // --- 20 Everest Drive ---
       "20 Everest Drive||20 Everest Drive  Riviera Park  Riviera Park Mahikeng  2196": [
         { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/20-everest-drive-01.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/20-everest-drive-01_t.jpg", alt: "20 Everest Drive photo 1" },
@@ -5542,6 +5573,7 @@
             const area = extractArea(address);
             const distanceLabel = getDistanceLabel(name, area, address);
             const directionsUrl = getDirectionsUrl(address);
+            const saveUrl = 'student.html?add=' + encodeURIComponent(rkey);
 
             return `
                 <div class="res-card">
@@ -5565,6 +5597,7 @@
                             ${extraBedInfo}
                         </div>
                         <div class="contact-row">
+                            <a href="${saveUrl}" class="save-btn" title="Sign in with your NWU student email to save this residence" aria-label="Save ${escapeAttr(name)} to my list"><i data-lucide="heart" class="icon"></i> Save</a>
                             ${hasValidPhone && whatsappLink ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" class="wa-btn"><i data-lucide="message-circle" class="icon"></i> WhatsApp</a>` : ''}
                             ${hasValidEmail && emailLink ? `<a href="${emailLink}" class="email-btn"><i data-lucide="mail" class="icon"></i> Email</a>` : ''}
                             <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" class="dir-btn"><i data-lucide="navigation" class="icon"></i> Get directions</a>
