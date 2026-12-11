@@ -853,6 +853,21 @@
         }
 
 
+    /* —— Student account button + login prompt —— */
+    .site-topbar .top-links a.account-btn { position:relative; width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; }
+    .site-topbar .top-links a.account-btn.in { background:linear-gradient(135deg,#2d1f54,#6b46c0); color:#fff; border-color:transparent; }
+    .account-dot { position:absolute; right:1px; bottom:1px; width:10px; height:10px; border-radius:50%; background:#22c55e; border:2px solid #fff; }
+    .save-btn.saved { background:#6b46c0; color:#fff; border-color:#6b46c0; }
+    .login-toast-bd { position:fixed; inset:0; background:rgba(30,20,60,.35); z-index:9998; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-toast { background:#fff; border-radius:18px; max-width:340px; width:100%; padding:22px 20px 18px; text-align:center; box-shadow:0 20px 50px rgba(45,31,84,.25); font-family:inherit; animation:fadeUp .2s ease; }
+    .login-toast h3 { margin:0 0 6px; font-size:1rem; color:#2d1f54; }
+    .login-toast p { margin:0 0 16px; font-size:.85rem; color:#4c3b73; line-height:1.45; }
+    .login-toast .lt-row { display:flex; gap:8px; justify-content:center; }
+    .login-toast a, .login-toast button { font:inherit; font-size:.82rem; font-weight:600; padding:9px 16px; border-radius:999px; cursor:pointer; text-decoration:none; border:1px solid #e0d4ff; }
+    .login-toast a { background:linear-gradient(135deg,#2d1f54,#6b46c0); color:#fff; border-color:transparent; }
+    .login-toast button { background:#f5f3ff; color:#6b46c0; }
+    .site-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#2d1f54; color:#fff; padding:10px 18px; border-radius:999px; font-size:.85rem; z-index:9999; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+
     /* —— Premium micro-animations (subtle) —— */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(12px); }
@@ -1338,6 +1353,7 @@
             <a class="here" aria-current="page" href="index.html">All residences</a>
             <a href="map.html">Map</a>
             <a href="student.html">My saved</a>
+            <a href="student.html" id="accountBtn" class="account-btn" title="Log in with your NWU student email" aria-label="Log in with your NWU student email"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span class="account-dot" hidden></span></a>
         </nav>
     </div>
 
@@ -5993,7 +6009,6 @@
             const area = extractArea(address);
             const distanceLabel = getDistanceLabel(name, area, address);
             const directionsUrl = getDirectionsUrl(address);
-            const saveUrl = 'student.html?add=' + encodeURIComponent(rkey);
 
             return `
                 <div class="res-card" data-rkey="${escapeAttr(rkey)}">
@@ -6017,7 +6032,7 @@
                             ${extraBedInfo}
                         </div>
                         <div class="contact-row">
-                            <a href="${saveUrl}" class="save-btn" title="Sign in with your NWU student email to save this residence" aria-label="Save ${escapeAttr(name)} to my list"><i data-lucide="heart" class="icon"></i> Save</a>
+                            <button type="button" class="save-btn" data-save-key="${escapeAttr(rkey)}" data-save-name="${escapeAttr(name)}" data-save-addr="${escapeAttr(address)}" data-save-phone="${escapeAttr(rawPhone)}" data-save-email="${escapeAttr(rawEmail)}" title="Save to your student portal" aria-label="Save ${escapeAttr(name)} to my list"><i data-lucide="heart" class="icon"></i> <span>Save</span></button>
                             <button type="button" class="save-btn share-btn" data-share="${escapeAttr(rkey)}" data-sname="${escapeAttr(name)}" title="Copy a direct link to this residence"><i data-lucide="link" class="icon"></i> Share</button>
                             ${hasValidPhone && whatsappLink ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" class="wa-btn"><i data-lucide="message-circle" class="icon"></i> WhatsApp</a>` : ''}
                             ${hasValidEmail && emailLink ? `<a href="${emailLink}" class="email-btn"><i data-lucide="mail" class="icon"></i> Email</a>` : ''}
@@ -6142,8 +6157,80 @@
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
+    auth.onAuthStateChanged(u => {
+      const ok = !!(u && !u.isAnonymous && u.email && u.emailVerified && NWU_RE.test(u.email.toLowerCase()));
+      studentUser = ok ? u : null;
+      currentUid = ok ? u.uid : null;
+      if (unsubSaves) { unsubSaves(); unsubSaves = null; }
+      savedKeys.clear();
+      if (studentUser) {
+        unsubSaves = db.collection("student_saves").doc(u.uid).collection("items").onSnapshot(snap => {
+          savedKeys.clear(); snap.forEach(d => { const k = d.data().key; if (k) savedKeys.add(k); }); paintSaveButtons();
+        }, err => console.error(err));
+      }
+      paintAccount(); paintSaveButtons();
+      if (typeof paintFeedback === "function") paintFeedback();
+    });
 
     let currentUid = null;
+    // ---- Student login (same account as student.html; must match Firestore isNwuStudent()) ----
+    const NWU_RE = /^[0-9]{6,10}@mynwu\.ac\.za$/;
+    let studentUser = null;
+    const savedKeys = new Set();
+    let unsubSaves = null;
+    const encodeSaveKey = k => encodeURIComponent(k).replace(/%/g, "_").slice(0, 1400);
+    function isStudent() { return !!studentUser; }
+    function showLoginPrompt(kind) {
+      const what = kind === "save" ? "save residences" : kind === "rate" ? "rate a residence" : "leave a review";
+      document.querySelector(".login-toast-bd")?.remove();
+      const bd = document.createElement("div");
+      bd.className = "login-toast-bd";
+      bd.innerHTML = `<div class="login-toast" role="dialog" aria-modal="true" aria-labelledby="ltTitle">
+        <h3 id="ltTitle">Please log in</h3>
+        <p>Log in with your NWU student email (studentnumber@mynwu.ac.za) to ${what}.</p>
+        <div class="lt-row"><button type="button" data-lt-close>Not now</button><a href="student.html">Log in</a></div></div>`;
+      bd.addEventListener("click", e => { if (e.target === bd || e.target.closest("[data-lt-close]")) bd.remove(); });
+      document.body.appendChild(bd);
+    }
+    function siteToast(text) {
+      document.querySelector(".site-toast")?.remove();
+      const t = document.createElement("div"); t.className = "site-toast"; t.textContent = text;
+      document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+    }
+    function paintSaveButtons() {
+      document.querySelectorAll("[data-save-key]").forEach(b => {
+        const on = savedKeys.has(b.getAttribute("data-save-key"));
+        b.classList.toggle("saved", on);
+        const sp = b.querySelector("span"); if (sp) sp.textContent = on ? "Saved" : "Save";
+      });
+    }
+    function paintAccount() {
+      const a = document.getElementById("accountBtn"); if (!a) return;
+      a.classList.toggle("in", !!studentUser);
+      a.querySelector(".account-dot").hidden = !studentUser;
+      const label = studentUser ? "My student portal · " + studentUser.email : "Log in with your NWU student email";
+      a.title = label; a.setAttribute("aria-label", label);
+    }
+    document.addEventListener("click", async e => {
+      const b = e.target.closest("[data-save-key]"); if (!b) return;
+      e.preventDefault();
+      if (!studentUser) { showLoginPrompt("save"); return; }
+      const key = b.getAttribute("data-save-key");
+      const ref = db.collection("student_saves").doc(studentUser.uid).collection("items").doc(encodeSaveKey(key));
+      b.disabled = true;
+      try {
+        if (savedKeys.has(key)) {
+          await ref.delete(); savedKeys.delete(key); siteToast("Removed from your saved list");
+        } else {
+          await ref.set({ key, name: b.getAttribute("data-save-name") || "", address: b.getAttribute("data-save-addr") || "",
+            phone: b.getAttribute("data-save-phone") || "", email: b.getAttribute("data-save-email") || "", km: null,
+            status: "interested", note: "", rank: 0, savedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          savedKeys.add(key); siteToast("Saved to your student portal");
+        }
+        paintSaveButtons();
+      } catch (err) { console.error(err); siteToast("Couldn't save. Please try again."); }
+      finally { b.disabled = false; }
+    });
     // Keyed by residenceKey = "Name||Address" so multi-location brands never share reviews
     // { key: { sum, count, comments: [{id, text, author, rating, at, userId}] } }
     let reviewCache = {};
@@ -6167,9 +6254,7 @@
         currentUid = auth.currentUser.uid;
         return currentUid;
       }
-      const cred = await auth.signInAnonymously();
-      currentUid = cred.user.uid;
-      return currentUid;
+      throw new Error("login-required");
     }
 
     function addReviewToCache(key, entry, rating) {
@@ -6245,12 +6330,14 @@
     }
 
     function setRating(key, stars) {
+      if (!isStudent()) { showLoginPrompt("rate"); return; }
       pendingStars[key] = stars;
       paintFeedback();
     }
 
     async function submitComment(e, form) {
       e.preventDefault();
+      if (!isStudent()) { showLoginPrompt("review"); return false; }
       const key = form.getAttribute("data-comment-form");
       const displayName = form.getAttribute("data-residence-name") || key.split("||")[0] || key;
       const commentInput = form.querySelector('input[name="comment"]');
@@ -6334,6 +6421,7 @@
     window.startEditReview = startEditReview;
 
     function paintFeedback() {
+      if (typeof paintSaveButtons === "function") paintSaveButtons();
       document.querySelectorAll(".stars").forEach(el => {
         const key = el.getAttribute("data-name");
         const mine = myReviewFor(key);
