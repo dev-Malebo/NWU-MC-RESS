@@ -79,11 +79,17 @@
   @media (max-width:640px){ body { padding:16px 12px; } h1 { font-size:1.45rem; gap:8px; } h1 span { font-size:.8rem; padding:3px 10px; } .grid2 { grid-template-columns:1fr; } .card { padding:18px 16px; border-radius:24px; } }
 </style>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+.campus-switch{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}
+.campus-switch a{font-size:.78rem;font-weight:700;color:#6b46c0;text-decoration:none;background:#f5f3ff;border:1px solid #e0d4ff;padding:7px 14px;border-radius:999px}
+.campus-switch a:hover{background:#ede9fe}
+.campus-switch a.on{background:#6b46c0;color:#fff;border-color:#6b46c0}
+</style>
 </head>
 <body>
 <div class="container">
   <div class="site-topbar">
-    <a class="brand" href="index.html"><i data-lucide="home" class="icon"></i> NWU Mahikeng Residences</a>
+    <a class="brand" href="index.html"><i data-lucide="home" class="icon"></i> FindMyRes-NWU</a>
     <nav class="top-links" aria-label="Site pages">
       <a href="index.html">All residences</a>
       <a href="map.html">Map</a>
@@ -91,6 +97,11 @@
       <button type="button" class="hidden" id="outBtn">Sign out</button>
     </nav>
   </div>
+  <nav class="campus-switch" aria-label="Choose a campus">
+    <a class="on" href="index.html">Mahikeng</a>
+    <a href="potchefstroom/index.html">Potchefstroom</a>
+    <a href="vanderbijlpark/index.html">Vanderbijlpark</a>
+  </nav>
   <div class="hero">
     <h1><i data-lucide="heart" class="icon"></i> My Residences <span><i data-lucide="bookmark" class="icon" style="width:1rem;height:1rem"></i> Your shortlist</span></h1>
     <div class="subhead"><i data-lucide="badge-check" class="icon"></i><span>Save, compare and track the residences you're interested in</span></div>

@@ -1,11 +1,17 @@
 {
   "name": "FindMyRes",
   "short_name": "FindMyRes",
-  "start_url": "/NWU-MC-RESS/index.html",
+  "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#1a102f",
   "theme_color": "#6b46c0",
   "icons": [
+    {
+      "src": "icons/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
