@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-listings.html
+Disallow: /dashboard.html
+Disallow: /landlord.html
+
+Sitemap: https://findmyres.co.za/sitemap.xml

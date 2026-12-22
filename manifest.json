@@ -1,6 +1,7 @@
 {
-  "name": "FindMyRes",
+  "name": "FindMyRes-NWU",
   "short_name": "FindMyRes",
+  "description": "Accredited off-campus residences for North-West University: Mahikeng, Potchefstroom and Vanderbijlpark.",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#1a102f",
