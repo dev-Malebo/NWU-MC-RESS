@@ -10,48 +10,62 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <style>
-  :root { --bg:#0a0a0a; --card:#141414; --border:rgba(212,175,55,0.25); --gold:#d4af37; --gold2:#b8962e; --text:#f5f0e6; --muted:#a89f8a; --ok:#4ade80; --danger:#f87171; --warn:#fbbf24; }
+  :root { --bg:#0a0a0a; --card:#141414; --border:rgba(212,175,55,0.25); --gold:#d4af37; --text:#f5f0e6; --muted:#a89f8a; --ok:#4ade80; --danger:#f87171; --warn:#fbbf24; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:16px 14px 48px; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:16px 14px 64px; }
   .shell { max-width:720px; margin:0 auto; }
-  .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border); }
   .brand { display:flex; align-items:center; gap:10px; }
   .brand img { width:42px; height:42px; border-radius:12px; object-fit:cover; }
   .brand h1 { font-size:1.2rem; font-weight:700; color:var(--gold); }
   .brand .sub { color:var(--muted); font-size:0.78rem; margin-top:2px; }
+  .nav { display:flex; gap:6px; flex-wrap:wrap; }
   .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; font-weight:600; padding:8px 14px; border-radius:8px; border:1px solid var(--border); }
-  .nav a:hover { color:var(--gold); }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:14px; }
-  label { display:block; font-size:0.72rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; margin:12px 0 6px; }
-  input, textarea { width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--border); background:#0a0a0a; color:#fff; font-size:0.95rem; outline:none; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:14px; }
+  h2 { font-size:1rem; color:var(--gold); margin-bottom:6px; }
+  label { display:block; font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; margin:12px 0 6px; }
+  input, textarea { width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--border); background:#0a0a0a; color:#fff; font-size:0.95rem; outline:none; font-family:inherit; }
   input:focus, textarea:focus { border-color:var(--gold); }
-  textarea { min-height:80px; resize:vertical; }
-  button { background:var(--gold); color:#000; border:none; padding:11px 16px; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.88rem; }
+  textarea { min-height:88px; resize:vertical; }
+  button { background:var(--gold); color:#000; border:none; padding:11px 16px; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.88rem; font-family:inherit; }
   button.secondary { background:transparent; color:var(--gold); border:1px solid var(--border); }
+  button.danger { background:#7f1d1d; color:#fff; }
   button:disabled { opacity:0.5; cursor:not-allowed; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
   .err { color:var(--danger); font-size:0.85rem; margin-top:10px; }
   .ok { color:var(--ok); font-size:0.85rem; margin-top:10px; }
   .hidden { display:none !important; }
-  .badge { display:inline-block; font-size:0.68rem; font-weight:700; padding:3px 8px; border-radius:999px; margin-left:6px; }
+  .hint { font-size:0.84rem; color:var(--muted); line-height:1.5; }
+  .who { font-size:0.82rem; color:var(--muted); margin-bottom:12px; padding:10px 14px; background:rgba(212,175,55,0.08); border-radius:10px; }
+  .steps { display:flex; gap:8px; margin:10px 0 4px; flex-wrap:wrap; }
+  .step { font-size:0.75rem; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:4px 10px; }
+  .step.on { color:#000; background:var(--gold); border-color:var(--gold); font-weight:700; }
+  .badge { display:inline-block; font-size:0.68rem; font-weight:700; padding:3px 8px; border-radius:999px; margin-left:6px; text-transform:lowercase; }
   .badge.pending { background:rgba(251,191,36,0.15); color:var(--warn); }
   .badge.approved { background:rgba(74,222,128,0.15); color:var(--ok); }
   .badge.draft { background:rgba(212,175,55,0.15); color:var(--gold); }
   .badge.rejected { background:rgba(248,113,113,0.15); color:var(--danger); }
-  .res-item { border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; cursor:pointer; }
-  .res-item:hover { border-color:var(--gold); }
-  .res-item.active { border-color:var(--gold); background:rgba(212,175,55,0.08); }
+  .badge.premium { background:rgba(212,175,55,0.2); color:var(--gold); text-transform:none; }
+  .res-item { border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:10px; cursor:pointer; }
+  .res-item:hover, .res-item.active { border-color:var(--gold); background:rgba(212,175,55,0.08); }
   .res-item .n { font-weight:700; color:var(--gold); }
   .res-item .a { font-size:0.8rem; color:var(--muted); margin-top:4px; }
-  .hint { font-size:0.82rem; color:var(--muted); line-height:1.45; margin-bottom:12px; }
-  .who { font-size:0.82rem; color:var(--muted); margin-bottom:12px; padding:10px 14px; background:rgba(212,175,55,0.08); border-radius:10px; }
-  .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
-  .tabs button { background:transparent; color:var(--muted); border:1px solid var(--border); }
-  .tabs button.active { background:var(--gold); color:#000; border-color:var(--gold); }
   .search-hit { padding:10px; border-radius:10px; border:1px solid transparent; cursor:pointer; font-size:0.88rem; }
   .search-hit:hover, .search-hit.picked { border-color:var(--border); background:rgba(255,255,255,0.04); }
   .search-hit small { color:var(--muted); display:block; margin-top:2px; }
+  .lock { border:1px dashed var(--border); border-radius:12px; padding:14px; margin-top:14px; color:var(--muted); font-size:0.84rem; line-height:1.5; }
+  .am-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .am { background:transparent; color:var(--muted); border:1px solid var(--border); padding:8px 12px; border-radius:999px; font-size:0.8rem; }
+  .am.on { background:var(--gold); color:#000; border-color:var(--gold); }
+  .photos { display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:8px; margin-top:10px; }
+  .ph { position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#000; aspect-ratio:1; }
+  .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ph .tools { position:absolute; left:0; right:0; bottom:0; display:flex; gap:4px; padding:4px; background:linear-gradient(transparent,rgba(0,0,0,.75)); }
+  .ph .tools button { padding:4px 6px; font-size:0.68rem; }
+  .cover-tag { position:absolute; top:4px; left:4px; background:var(--gold); color:#000; font-size:0.62rem; font-weight:800; padding:2px 6px; border-radius:999px; }
+  #photoInput { display:none; }
 </style>
 </head>
 <body>
@@ -61,18 +75,20 @@
       <img src="icons/favicon-192.png" alt="FindMyRes">
       <div>
         <h1>FindMyRes</h1>
-        <div class="sub">Landlord Portal</div>
+        <div class="sub">Landlord portal</div>
       </div>
     </div>
-    <nav class="nav" aria-label="Site pages" style="display:flex;gap:6px;flex-wrap:wrap"><a href="index.html">Public site</a><a href="map.html">Map</a></nav>
+    <nav class="nav"><a href="index.html">Public site</a><a href="map.html">Map</a></nav>
   </div>
 
   <div id="gate" class="card">
-    <p class="hint">Create an account with your business email, then apply for the residences you own. After admin approves, you can edit your control panel.</p>
+    <h2>Sign in</h2>
+    <p class="hint">Use the email you will apply with. After we approve that email, your residence shows up here.</p>
+    <div class="steps"><span class="step on">1. Account</span><span class="step">2. Apply</span><span class="step">3. Manage</span></div>
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="username" placeholder="landlord@email.com">
     <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="Min 6 characters">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
     <div class="row">
       <button type="button" id="loginBtn">Sign in</button>
       <button type="button" class="secondary" id="signupBtn">Create account</button>
@@ -87,32 +103,38 @@
       <button type="button" class="secondary" id="signOutBtn">Sign out</button>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="active" data-tab="mine">My control panel</button>
-      <button type="button" data-tab="apply">Apply for a residence</button>
-      <button type="button" data-tab="apps">My applications</button>
-    </div>
-
-    <div id="tab-mine">
-      <div class="card">
-        <h2 style="font-size:1rem;margin-bottom:8px;color:var(--gold)">Your residences</h2>
-        <p class="hint" id="listHint">Loading…</p>
-        <div id="resList"></div>
-      </div>
-      <div id="editor" class="card hidden">
-        <h2 style="font-size:1rem;margin-bottom:4px;color:var(--gold)" id="editTitle">Edit listing</h2>
+    <div class="card" id="mineCard">
+      <h2>Your residences</h2>
+      <p class="hint" id="listHint">Loading…</p>
+      <div id="resList"></div>
+      <div id="editor" class="hidden">
+        <h2 id="editTitle" style="margin-top:16px">Edit listing</h2>
         <p class="hint" id="editSub"></p>
-        <p id="statusLine"></p>
+        <p id="statusLine" style="margin-top:8px"></p>
         <label for="description">Description</label>
-        <textarea id="description" maxlength="800" placeholder="What students should know about this place…"></textarea>
-        <label for="availability">Availability note</label>
+        <textarea id="description" maxlength="800" placeholder="What students should know"></textarea>
+        <label for="availability">Rooms available</label>
         <input id="availability" maxlength="120" placeholder="e.g. 3 single rooms left for 2027">
-        <label for="contactPhone">Contact phone (optional override)</label>
-        <input id="contactPhone" maxlength="20" placeholder="Leave blank to keep official list number">
-        <label for="contactEmail">Contact email (optional override)</label>
-        <input id="contactEmail" type="email" maxlength="80" placeholder="Leave blank to keep official list email">
-        <label for="whatsappNote">WhatsApp hint (optional)</label>
-        <input id="whatsappNote" maxlength="120" placeholder="e.g. Ask about 2027 singles">
+        <label for="contactPhone">Phone</label>
+        <input id="contactPhone" maxlength="20" placeholder="Shown on your listing">
+        <label for="contactEmail">Email</label>
+        <input id="contactEmail" type="email" maxlength="80" placeholder="Shown on your listing">
+
+        <div id="premiumOn" class="hidden">
+          <label>Amenities</label>
+          <p class="hint">Tick what the residence actually has. Students see these after approval.</p>
+          <div class="am-grid" id="amenityBox"></div>
+          <label>Photos</label>
+          <p class="hint">The first photo is the street view. Add up to 12. Pick them from your phone or computer. Students see the new photos only after FindMyRes approves them.</p>
+          <div class="photos" id="photoBox"></div>
+          <div class="row">
+            <button type="button" id="addPhotoBtn">Add photos</button>
+            <input id="photoInput" type="file" accept="image/*" multiple>
+          </div>
+        </div>
+        <div id="premiumOff" class="lock hidden">
+          Premium is off for this residence. After payment, FindMyRes switches it on. Then you can tick amenities and change the photos yourself. Description, rooms and contact still work now.
+        </div>
         <div class="row">
           <button type="button" id="saveDraftBtn">Save draft</button>
           <button type="button" id="submitBtn">Submit for approval</button>
@@ -122,89 +144,371 @@
       </div>
     </div>
 
-    <div id="tab-apply" class="hidden">
-      <div class="card">
-        <h2 style="font-size:1rem;margin-bottom:8px;color:var(--gold)">Apply for access</h2>
-        <p class="hint">Search the official accredited list, select your place, and send a request.</p>
-        <label>Your full name / company</label>
-        <input id="appName" maxlength="80" placeholder="Name as on lease or business">
-        <label>Phone (WhatsApp)</label>
-        <input id="appPhone" maxlength="20" placeholder="0XX XXX XXXX">
-        <label>Search residence</label>
-        <input id="appSearch" placeholder="Name, street, or accreditation number…">
-        <div id="appHits" style="max-height:220px;overflow:auto;margin-top:8px"></div>
-        <label>Selected residence</label>
-        <input id="appSelected" readonly placeholder="Pick from results above">
-        <label>Short note (optional)</label>
-        <textarea id="appNote" maxlength="300" placeholder="e.g. I am the registered landlord for this address"></textarea>
-        <div class="row"><button type="button" id="applyBtn">Submit application</button></div>
-        <p class="err hidden" id="appErr"></p>
-        <p class="ok hidden" id="appOk"></p>
-      </div>
-    </div>
-
-    <div id="tab-apps" class="hidden">
-      <div class="card">
-        <h2 style="font-size:1rem;margin-bottom:8px;color:var(--gold)">My applications</h2>
-        <p class="hint" id="appsHint">Loading…</p>
-        <div id="appsList"></div>
-      </div>
+    <div class="card" id="applyCard">
+      <h2>Apply for a residence</h2>
+      <p class="hint">Search the official list, pick your place, and send one application. Use this same email when you sign in.</p>
+      <label for="appName">Your name or company</label>
+      <input id="appName" maxlength="80" placeholder="Name on the lease or business">
+      <label for="appPhone">WhatsApp number</label>
+      <input id="appPhone" maxlength="20" placeholder="0XX XXX XXXX">
+      <label for="appSearch">Find your residence</label>
+      <input id="appSearch" placeholder="Type a name, street, or accreditation number">
+      <div id="appHits" style="max-height:220px;overflow:auto;margin-top:8px"></div>
+      <label for="appSelected">Selected</label>
+      <input id="appSelected" readonly placeholder="Nothing selected yet">
+      <label for="appNote">Note (optional)</label>
+      <textarea id="appNote" maxlength="300" placeholder="I am the landlord for this address"></textarea>
+      <div class="row"><button type="button" id="applyBtn">Send application</button></div>
+      <p class="err hidden" id="appErr"></p>
+      <p class="ok hidden" id="appOk"></p>
+      <h2 style="margin-top:18px">Application status</h2>
+      <p class="hint" id="appsHint">Loading…</p>
+      <div id="appsList"></div>
     </div>
   </div>
 </div>
 <script>
+  const AMENITIES = ["Wi-Fi","Parking","24hr security","CCTV","Laundry","Study room","Kitchen","Backup power","Water included","Transport","Furnished","Air conditioning"];
+  const MAX_PHOTOS = 12;
   const firebaseConfig = { apiKey:"AIzaSyD7QHVH5hT0eURqXsJ0EXO_-BXUge5Iq_M", authDomain:"nwu-residences-81b8b.firebaseapp.com", projectId:"nwu-residences-81b8b", storageBucket:"nwu-residences-81b8b.firebasestorage.app", messagingSenderId:"979946386540", appId:"1:979946386540:web:da1c423bdf9be046445449", measurementId:"G-T1MY4MEC4J" };
   firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth(); const db = firebase.firestore();
-  let currentUser = null, myKeys = [], catalog = [], catalogByKey = {}, selectedKey = null, applyKey = null, currentOverride = null;
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+
+  let currentUser = null, myKeys = [], premiumKeys = [], catalog = [], catalogByKey = {};
+  let selectedKey = null, applyKey = null, draftPhotos = [], draftAmenities = new Set(), searchHits = [];
+
   const $ = (id) => document.getElementById(id);
   function show(el, on) { el.classList.toggle("hidden", !on); }
-  function setMsg(id, msg, ok) { const el = $(id); if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; } el.textContent = msg; el.classList.remove("hidden"); }
-  function escapeHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function setMsg(id, msg) {
+    const el = $(id);
+    const err = id.toLowerCase().includes("err");
+    if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    el.classList.toggle("err", err);
+    el.classList.toggle("ok", !err);
+  }
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
   function encodeKey(key) { return encodeURIComponent(key).replace(/%/g, "_"); }
-  function badge(status) { const s = status || "draft"; return `<span class="badge ${s}">${s}</span>`; }
+  function badge(status) { const s = status || "draft"; return '<span class="badge ' + s + '">' + s + '</span>'; }
+  function isPremium(key) { return premiumKeys.indexOf(key) !== -1; }
 
-  document.querySelectorAll(".tabs button").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active")); btn.classList.add("active"); const t = btn.getAttribute("data-tab"); show($("tab-mine"), t === "mine"); show($("tab-apply"), t === "apply"); show($("tab-apps"), t === "apps"); if (t === "apps") loadMyApplications(); }; });
+  async function loadCatalog() {
+    const res = await fetch("residences-catalog.json");
+    catalog = await res.json();
+    catalogByKey = {};
+    catalog.forEach(r => { catalogByKey[r.key] = r; });
+  }
 
-  async function loadCatalog() { const res = await fetch("residences-catalog.json"); catalog = await res.json(); catalogByKey = {}; catalog.forEach(r => { catalogByKey[r.key] = r; }); }
-  async function loadAssignments(email) { const doc = await db.collection("landlord_accounts").doc(email.toLowerCase().trim()).get(); myKeys = doc.exists && Array.isArray(doc.data().residenceKeys) ? doc.data().residenceKeys : []; }
+  async function loadAssignments(email) {
+    const doc = await db.collection("landlord_accounts").doc(email.toLowerCase().trim()).get();
+    const data = doc.exists ? doc.data() : {};
+    myKeys = Array.isArray(data.residenceKeys) ? data.residenceKeys : [];
+    premiumKeys = Array.isArray(data.premiumKeys) ? data.premiumKeys : [];
+  }
 
   function renderList() {
-    const box = $("resList"), hint = $("listHint");
-    if (!myKeys.length) { hint.innerHTML = "No residences unlocked yet. Go to <b>Apply for a residence</b> and wait for admin approval."; box.innerHTML = ""; return; }
-    hint.textContent = myKeys.length + " residence(s) in your control panel.";
-    box.innerHTML = myKeys.map(key => { const meta = catalogByKey[key] || {}; const name = meta.name || key.split("||")[0] || key; const addr = meta.address || key.split("||")[1] || ""; const active = key === selectedKey ? " active" : ""; return `<div class="res-item${active}" data-key="${escapeHtml(key)}"><div class="n">${escapeHtml(name)}</div><div class="a">${escapeHtml(addr)}</div></div>`; }).join("");
-    box.querySelectorAll(".res-item").forEach(el => { el.onclick = () => { const key = myKeys.find(k => k === el.getAttribute("data-key") || escapeHtml(k) === el.getAttribute("data-key")) || el.getAttribute("data-key"); selectResidence(key); }; });
+    const box = $("resList");
+    const hint = $("listHint");
+    if (!myKeys.length) {
+      hint.textContent = "None yet. Send an application below. It appears here after FindMyRes approves it.";
+      box.innerHTML = "";
+      show($("editor"), false);
+      return;
+    }
+    hint.textContent = "Tap a residence to update it.";
+    box.innerHTML = myKeys.map(key => {
+      const meta = catalogByKey[key] || {};
+      const name = meta.name || key.split("||")[0] || key;
+      const addr = meta.address || key.split("||")[1] || "";
+      const prem = isPremium(key) ? '<span class="badge premium">Premium</span>' : "";
+      const active = key === selectedKey ? " active" : "";
+      return '<div class="res-item' + active + '" data-i="' + myKeys.indexOf(key) + '"><div class="n">' + escapeHtml(name) + prem + '</div><div class="a">' + escapeHtml(addr) + '</div></div>';
+    }).join("");
+    box.querySelectorAll(".res-item").forEach(el => {
+      el.onclick = () => selectResidence(myKeys[Number(el.getAttribute("data-i"))]);
+    });
+  }
+
+  function renderAmenities() {
+    $("amenityBox").innerHTML = AMENITIES.map(name => {
+      const on = draftAmenities.has(name) ? " on" : "";
+      return '<button type="button" class="am' + on + '" data-am="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
+    }).join("");
+    $("amenityBox").querySelectorAll(".am").forEach(btn => {
+      btn.onclick = () => {
+        const name = btn.getAttribute("data-am");
+        if (draftAmenities.has(name)) draftAmenities.delete(name); else draftAmenities.add(name);
+        btn.classList.toggle("on");
+      };
+    });
+  }
+
+  function renderPhotos() {
+    const box = $("photoBox");
+    if (!draftPhotos.length) { box.innerHTML = '<p class="hint">No photos yet.</p>'; return; }
+    box.innerHTML = draftPhotos.map((p, i) => {
+      const cover = i === 0 ? '<span class="cover-tag">Street</span>' : "";
+      const make = i === 0 ? "" : '<button type="button" class="secondary" data-cover="' + i + '">Make first</button>';
+      return '<div class="ph">' + cover + '<img src="' + escapeHtml(p.url) + '" alt=""><div class="tools">' + make + '<button type="button" class="danger" data-del="' + i + '">Remove</button></div></div>';
+    }).join("");
+    box.querySelectorAll("[data-cover]").forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.getAttribute("data-cover"));
+        const [item] = draftPhotos.splice(i, 1);
+        draftPhotos.unshift(item);
+        renderPhotos();
+      };
+    });
+    box.querySelectorAll("[data-del]").forEach(btn => {
+      btn.onclick = async () => {
+        const i = Number(btn.getAttribute("data-del"));
+        const item = draftPhotos[i];
+        draftPhotos.splice(i, 1);
+        renderPhotos();
+        if (item && item.path) {
+          try { await storage.ref(item.path).delete(); } catch (e) { /* already gone */ }
+        }
+      };
+    });
   }
 
   async function selectResidence(key) {
-    selectedKey = key; renderList(); show($("editor"), true); setMsg("editErr", ""); setMsg("editOk", "");
-    const meta = catalogByKey[key] || {}; $("editTitle").textContent = meta.name || key.split("||")[0]; $("editSub").textContent = meta.address || ""; $("statusLine").innerHTML = "Loading…";
-    const doc = await db.collection("listing_overrides").doc(encodeKey(key)).get(); currentOverride = doc.exists ? doc.data() : null; const o = currentOverride || {};
-    $("description").value = o.description || ""; $("availability").value = o.availabilityNote || ""; $("contactPhone").value = o.contactPhone || ""; $("contactEmail").value = o.contactEmail || ""; $("whatsappNote").value = o.whatsappNote || "";
-    $("statusLine").innerHTML = "Status: " + badge(o.status || "draft");
+    selectedKey = key;
+    renderList();
+    show($("editor"), true);
+    setMsg("editErr", "");
+    setMsg("editOk", "");
+    const meta = catalogByKey[key] || {};
+    $("editTitle").textContent = meta.name || key.split("||")[0];
+    $("editSub").textContent = meta.address || "";
+    $("statusLine").textContent = "Loading…";
+    const doc = await db.collection("listing_overrides").doc(encodeKey(key)).get();
+    const o = doc.exists ? doc.data() : {};
+    $("description").value = o.description || "";
+    $("availability").value = o.availabilityNote || "";
+    $("contactPhone").value = o.contactPhone || "";
+    $("contactEmail").value = o.contactEmail || "";
+    draftAmenities = new Set(Array.isArray(o.amenities) ? o.amenities : []);
+    draftPhotos = Array.isArray(o.photos) ? o.photos.filter(p => p && p.url) : [];
+    const prem = isPremium(key);
+    show($("premiumOn"), prem);
+    show($("premiumOff"), !prem);
+    if (prem) { renderAmenities(); renderPhotos(); }
+    $("statusLine").innerHTML = "Status: " + badge(o.status || "draft") + (prem ? ' <span class="badge premium">Premium</span>' : "");
+    $("editor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 1600;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not read that photo")), "image/jpeg", 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read that photo")); };
+      img.src = url;
+    });
+  }
+
+  async function uploadPhotos(fileList) {
+    if (!selectedKey || !isPremium(selectedKey)) return;
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    setMsg("editErr", "");
+    setMsg("editOk", "Uploading…");
+    for (const file of files) {
+      if (draftPhotos.length >= MAX_PHOTOS) { setMsg("editErr", "12 photos is the limit."); break; }
+      if (!file.type || file.type.indexOf("image/") !== 0) continue;
+      try {
+        const blob = await shrinkImage(file);
+        const path = "landlord-photos/" + encodeKey(selectedKey) + "/" + Date.now() + "-" + Math.floor(Math.random() * 1000) + ".jpg";
+        const ref = storage.ref(path);
+        await ref.put(blob, { contentType: "image/jpeg" });
+        const url = await ref.getDownloadURL();
+        draftPhotos.push({ url: url, path: path });
+        renderPhotos();
+      } catch (e) {
+        setMsg("editErr", e.message || "Photo upload failed");
+        return;
+      }
+    }
+    setMsg("editOk", "Photos added. Press Submit for approval so students can see them.");
   }
 
   async function save(status) {
-    if (!selectedKey || !currentUser) return; setMsg("editErr", ""); setMsg("editOk", "");
-    const payload = { residenceKey:selectedKey, residenceName:(catalogByKey[selectedKey]||{}).name||selectedKey.split("||")[0], address:(catalogByKey[selectedKey]||{}).address||"", description:($("description").value||"").trim().slice(0,800), availabilityNote:($("availability").value||"").trim().slice(0,120), contactPhone:($("contactPhone").value||"").trim().slice(0,20), contactEmail:($("contactEmail").value||"").trim().slice(0,80), whatsappNote:($("whatsappNote").value||"").trim().slice(0,120), status, updatedAt:firebase.firestore.FieldValue.serverTimestamp(), updatedBy:currentUser.uid, updatedByEmail:currentUser.email||"", landlordEmail:(currentUser.email||"").toLowerCase() };
-    try { await db.collection("listing_overrides").doc(encodeKey(selectedKey)).set(payload, { merge:true }); $("statusLine").innerHTML = "Status: " + badge(status); setMsg("editOk", status === "pending" ? "Submitted for admin approval." : "Draft saved."); }
-    catch (e) { setMsg("editErr", e.message || "Save failed"); }
+    if (!selectedKey || !currentUser) return;
+    setMsg("editErr", "");
+    setMsg("editOk", "");
+    const meta = catalogByKey[selectedKey] || {};
+    const prem = isPremium(selectedKey);
+    const payload = {
+      residenceKey: selectedKey,
+      residenceName: meta.name || selectedKey.split("||")[0],
+      address: meta.address || "",
+      description: ($("description").value || "").trim().slice(0, 800),
+      availabilityNote: ($("availability").value || "").trim().slice(0, 120),
+      contactPhone: ($("contactPhone").value || "").trim().slice(0, 20),
+      contactEmail: ($("contactEmail").value || "").trim().slice(0, 80),
+      status: status,
+      premium: prem,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: currentUser.uid,
+      updatedByEmail: currentUser.email || "",
+      landlordEmail: (currentUser.email || "").toLowerCase()
+    };
+    if (prem) {
+      payload.amenities = AMENITIES.filter(name => draftAmenities.has(name));
+      payload.photos = draftPhotos.slice(0, MAX_PHOTOS).map(p => ({ url: p.url, path: p.path || "" }));
+    }
+    try {
+      await db.collection("listing_overrides").doc(encodeKey(selectedKey)).set(payload, { merge: true });
+      $("statusLine").innerHTML = "Status: " + badge(status) + (prem ? ' <span class="badge premium">Premium</span>' : "");
+      setMsg("editOk", status === "pending" ? "Sent for approval. Students see it after FindMyRes accepts it." : "Draft saved. It is not on the public site yet.");
+    } catch (e) {
+      setMsg("editErr", e.message || "Save failed");
+    }
   }
 
-  $("appSearch").oninput = () => { const q = ($("appSearch").value||"").toLowerCase().trim(); const box = $("appHits"); if (q.length < 2) { box.innerHTML = ""; return; } const hits = catalog.filter(r => (r.name||"").toLowerCase().includes(q) || (r.address||"").toLowerCase().includes(q) || (r.accred||"").toLowerCase().includes(q)).slice(0,25); box.innerHTML = hits.map((r,i) => `<div class="search-hit" data-idx="${i}"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.address)}${r.accred?" · "+escapeHtml(r.accred):""}</small></div>`).join(""); box.querySelectorAll(".search-hit").forEach(el => { el.onclick = () => { box.querySelectorAll(".search-hit").forEach(x => x.classList.remove("picked")); el.classList.add("picked"); const hit = hits[Number(el.getAttribute("data-idx"))]; applyKey = hit ? hit.key : null; $("appSelected").value = hit ? (hit.name + " — " + hit.address) : ""; }; }); };
+  $("appSearch").oninput = () => {
+    const q = ($("appSearch").value || "").toLowerCase().trim();
+    const box = $("appHits");
+    if (q.length < 2) { box.innerHTML = ""; searchHits = []; return; }
+    searchHits = catalog.filter(r =>
+      (r.name || "").toLowerCase().includes(q) ||
+      (r.address || "").toLowerCase().includes(q) ||
+      (r.accred || "").toLowerCase().includes(q)
+    ).slice(0, 20);
+    box.innerHTML = searchHits.map((r, i) =>
+      '<div class="search-hit" data-i="' + i + '"><strong>' + escapeHtml(r.name) + '</strong><small>' + escapeHtml(r.address) + (r.accred ? " · " + escapeHtml(r.accred) : "") + '</small></div>'
+    ).join("");
+    box.querySelectorAll(".search-hit").forEach(el => {
+      el.onclick = () => {
+        box.querySelectorAll(".search-hit").forEach(x => x.classList.remove("picked"));
+        el.classList.add("picked");
+        const hit = searchHits[Number(el.getAttribute("data-i"))];
+        applyKey = hit ? hit.key : null;
+        $("appSelected").value = hit ? (hit.name + " — " + hit.address) : "";
+      };
+    });
+  };
 
-  $("applyBtn").onclick = async () => { setMsg("appErr",""); setMsg("appOk",""); if (!currentUser) { setMsg("appErr","Please sign in first."); return; } if (!applyKey) { setMsg("appErr","Select a residence from the search results."); return; } const name = ($("appName").value||"").trim(); const phone = ($("appPhone").value||"").trim(); if (!name || !phone) { setMsg("appErr","Name and phone are required."); return; } const email = (currentUser.email||"").toLowerCase().trim(); if (!email) { setMsg("appErr","Your account has no email."); return; } const id = encodeKey(email + "__" + applyKey).slice(0,700); try { const meta = catalogByKey[applyKey]||{}; await db.collection("landlord_applications").doc(id).set({ residenceKey:String(applyKey), residenceName:String(meta.name||applyKey.split("||")[0]), address:String(meta.address||""), accred:String(meta.accred||""), applicantEmail:email, applicantUid:currentUser.uid, applicantName:name.slice(0,80), applicantPhone:phone.slice(0,20), note:($("appNote").value||"").trim().slice(0,300), status:"pending", createdAt:firebase.firestore.FieldValue.serverTimestamp() }); setMsg("appOk","Application sent. You'll see it under My applications."); $("appNote").value = ""; loadMyApplications(); } catch (e) { setMsg("appErr", e.message || "Could not submit"); } };
+  $("applyBtn").onclick = async () => {
+    setMsg("appErr", "");
+    setMsg("appOk", "");
+    if (!currentUser) { setMsg("appErr", "Sign in first."); return; }
+    if (!applyKey) { setMsg("appErr", "Pick a residence from the list."); return; }
+    if (myKeys.indexOf(applyKey) !== -1) { setMsg("appErr", "You already manage this residence."); return; }
+    const name = ($("appName").value || "").trim();
+    const phone = ($("appPhone").value || "").trim();
+    if (!name || !phone) { setMsg("appErr", "Name and WhatsApp number are required."); return; }
+    const email = (currentUser.email || "").toLowerCase().trim();
+    const id = encodeKey(email + "__" + applyKey).slice(0, 700);
+    const meta = catalogByKey[applyKey] || {};
+    $("applyBtn").disabled = true;
+    try {
+      await db.collection("landlord_applications").doc(id).set({
+        residenceKey: String(applyKey),
+        residenceName: String(meta.name || applyKey.split("||")[0]),
+        address: String(meta.address || ""),
+        accred: String(meta.accred || ""),
+        applicantEmail: email,
+        applicantUid: currentUser.uid,
+        applicantName: name.slice(0, 80),
+        applicantPhone: phone.slice(0, 20),
+        note: ($("appNote").value || "").trim().slice(0, 300),
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      setMsg("appOk", "Application sent. Status is listed below.");
+      $("appNote").value = "";
+      loadMyApplications();
+    } catch (e) {
+      setMsg("appErr", e.message || "Could not send");
+    }
+    $("applyBtn").disabled = false;
+  };
 
-  async function loadMyApplications() { $("appsHint").textContent = "Loading…"; $("appsList").innerHTML = ""; if (!currentUser) return; try { const snap = await db.collection("landlord_applications").where("applicantEmail","==",(currentUser.email||"").toLowerCase()).limit(50).get(); if (snap.empty) { $("appsHint").textContent = "No applications yet."; return; } $("appsHint").textContent = snap.size + " application(s)"; const rows = []; snap.forEach(doc => { const d = doc.data(); rows.push(`<div class="res-item" style="cursor:default"><div class="n">${escapeHtml(d.residenceName||"")} ${badge(d.status)}</div><div class="a">${escapeHtml(d.address||"")}</div></div>`); }); $("appsList").innerHTML = rows.join(""); } catch (e) { $("appsHint").textContent = "Error: " + e.message; } }
+  async function loadMyApplications() {
+    $("appsHint").textContent = "Loading…";
+    $("appsList").innerHTML = "";
+    if (!currentUser) return;
+    try {
+      const snap = await db.collection("landlord_applications").where("applicantEmail", "==", (currentUser.email || "").toLowerCase()).limit(40).get();
+      if (snap.empty) { $("appsHint").textContent = "No applications yet."; return; }
+      $("appsHint").textContent = "";
+      const rows = [];
+      snap.forEach(doc => {
+        const d = doc.data();
+        rows.push('<div class="res-item" style="cursor:default"><div class="n">' + escapeHtml(d.residenceName || "") + " " + badge(d.status) + '</div><div class="a">' + escapeHtml(d.address || "") + '</div></div>');
+      });
+      $("appsList").innerHTML = rows.join("");
+    } catch (e) {
+      $("appsHint").textContent = e.message || "Could not load applications";
+    }
+  }
 
-  async function afterLogin(user) { currentUser = user; show($("gate"), false); show($("app"), true); $("who").innerHTML = "Signed in as <strong>" + escapeHtml(user.email||"") + "</strong>"; await loadCatalog(); await loadAssignments(user.email||""); renderList(); show($("editor"), false); }
-  $("loginBtn").onclick = async () => { setMsg("gateErr",""); try { const cred = await auth.signInWithEmailAndPassword($("email").value.trim(), $("pw").value); await afterLogin(cred.user); } catch (e) { setMsg("gateErr", e.message); } };
-  $("signupBtn").onclick = async () => { setMsg("gateErr",""); try { if (($("pw").value||"").length < 6) { setMsg("gateErr","Password must be at least 6 characters."); return; } const cred = await auth.createUserWithEmailAndPassword($("email").value.trim(), $("pw").value); await afterLogin(cred.user); } catch (e) { setMsg("gateErr", e.message); } };
+  async function afterLogin(user) {
+    currentUser = user;
+    show($("gate"), false);
+    show($("app"), true);
+    $("who").innerHTML = "Signed in as <strong>" + escapeHtml(user.email || "") + "</strong>";
+    await loadCatalog();
+    await loadAssignments(user.email || "");
+    selectedKey = null;
+    renderList();
+    show($("editor"), false);
+    loadMyApplications();
+  }
+
+  $("loginBtn").onclick = async () => {
+    setMsg("gateErr", "");
+    try {
+      const cred = await auth.signInWithEmailAndPassword($("email").value.trim(), $("pw").value);
+      await afterLogin(cred.user);
+    } catch (e) { setMsg("gateErr", e.message); }
+  };
+  $("signupBtn").onclick = async () => {
+    setMsg("gateErr", "");
+    if (($("pw").value || "").length < 6) { setMsg("gateErr", "Password must be at least 6 characters."); return; }
+    try {
+      const cred = await auth.createUserWithEmailAndPassword($("email").value.trim(), $("pw").value);
+      await afterLogin(cred.user);
+    } catch (e) { setMsg("gateErr", e.message); }
+  };
   $("signOutBtn").onclick = () => auth.signOut();
-  $("refreshBtn").onclick = async () => { if (!currentUser) return; await loadAssignments(currentUser.email||""); renderList(); };
-  $("saveDraftBtn").onclick = () => save("draft"); $("submitBtn").onclick = () => save("pending");
-  auth.onAuthStateChanged(async (user) => { if (user) await afterLogin(user); else { currentUser = null; show($("gate"), true); show($("app"), false); } });
+  $("refreshBtn").onclick = async () => {
+    if (!currentUser) return;
+    await loadAssignments(currentUser.email || "");
+    renderList();
+    if (selectedKey) await selectResidence(selectedKey);
+    loadMyApplications();
+  };
+  $("saveDraftBtn").onclick = () => save("draft");
+  $("submitBtn").onclick = () => save("pending");
+  $("addPhotoBtn").onclick = () => $("photoInput").click();
+  $("photoInput").onchange = (e) => { uploadPhotos(e.target.files); e.target.value = ""; };
+
+  auth.onAuthStateChanged(async (user) => {
+    if (user) await afterLogin(user);
+    else { currentUser = null; show($("gate"), true); show($("app"), false); }
+  });
 </script>
 </body>
 </html>

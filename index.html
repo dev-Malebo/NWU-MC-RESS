@@ -361,6 +361,22 @@
             font-weight: 600;
             color: #3b2b69;
         }
+        .live-desc {
+            margin: 8px 0 0;
+            font-size: 0.86rem;
+            line-height: 1.45;
+            color: #3d3554;
+        }
+        .amenity-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+        .amenity-chip {
+            background: #fff8e8;
+            color: #8a5a00;
+            border: 1px solid #f0d48a;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
 
         .contact-row {
             display: flex;
@@ -4262,7 +4278,16 @@
         }
         return html;
     }
+    let liveListings = {};
     function getPhotosFor(name, address) {
+        const live = liveListings[name + '||' + address];
+        if (live && live.premium && live.status === 'approved' && Array.isArray(live.photos) && live.photos.length) {
+            return live.photos.filter(p => p && p.url).map((p, i) => ({
+                src: p.url,
+                th: p.url,
+                alt: (name || 'Residence') + ' photo ' + (i + 1)
+            }));
+        }
         if (address && typeof RESIDENCE_PHOTOS_EXACT !== 'undefined') {
             const exact = RESIDENCE_PHOTOS_EXACT[name + '||' + address];
             if (exact && exact.length) return exact;
@@ -5740,6 +5765,8 @@
                         <div class="address-line">
                             <i data-lucide="map-pin" class="icon icon-sm"></i> <span>${escapeHtml(address)}</span>
                         </div>
+                        ${(typeof liveListings !== 'undefined' && liveListings[rkey] && liveListings[rkey].premium && liveListings[rkey].status === 'approved' && liveListings[rkey].description) ? `<p class="live-desc">${escapeHtml(liveListings[rkey].description)}</p>` : ''}
+                        ${(typeof liveListings !== 'undefined' && liveListings[rkey] && liveListings[rkey].premium && liveListings[rkey].status === 'approved' && Array.isArray(liveListings[rkey].amenities) && liveListings[rkey].amenities.length) ? `<div class="amenity-row">${liveListings[rkey].amenities.map(a => `<span class="amenity-chip">${escapeHtml(a)}</span>`).join('')}</div>` : ''}
                         <div class="bed-stats">
                             <span class="bed-item"><i data-lucide="bed" class="icon"></i> Single: ${escapeHtml(singleBeds)}</span>
                             <span class="bed-item"><i data-lucide="users" class="icon"></i> Sharing: ${escapeHtml(sharingBeds)}</span>
@@ -5871,6 +5898,21 @@
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
+    async function loadLiveListings() {
+      try {
+        const snap = await db.collection("listing_overrides").where("status", "==", "approved").limit(300).get();
+        const next = {};
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (d && d.residenceKey && d.premium && d.status === "approved") next[d.residenceKey] = d;
+        });
+        liveListings = next;
+        if (Object.keys(next).length && lastFiltered && lastFiltered.length) renderCards(lastFiltered);
+      } catch (err) {
+        console.warn("listing overrides", err);
+      }
+    }
+    loadLiveListings();
     auth.onAuthStateChanged(u => {
       const ok = !!(u && !u.isAnonymous && u.email && u.emailVerified && NWU_RE.test(u.email.toLowerCase()));
       studentUser = ok ? u : null;

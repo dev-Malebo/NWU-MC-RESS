@@ -135,6 +135,7 @@
     <!-- APPLICATIONS -->
     <div id="tab-applications" class="card">
       <p class="sub" id="applicationsStatus">Loading…</p>
+      <p class="sub">Approve gives the landlord that residence. Premium is separate. After they pay, turn it on under Landlords.</p>
       <div id="applicationsList"></div>
     </div>
 
@@ -296,7 +297,10 @@
           <div class="body">${escapeHtml(d.description || "(no description)")}
 ${d.availabilityNote ? "\nAvailability: " + d.availabilityNote : ""}
 ${d.contactPhone ? "\nPhone: " + d.contactPhone : ""}
-${d.contactEmail ? "\nEmail: " + d.contactEmail : ""}</div>
+${d.contactEmail ? "\nEmail: " + d.contactEmail : ""}
+${d.premium ? "\nPremium: yes" : "\nPremium: no"}
+${Array.isArray(d.amenities) && d.amenities.length ? "\nAmenities: " + d.amenities.join(", ") : ""}
+${Array.isArray(d.photos) ? "\nPhotos: " + d.photos.length : ""}</div>
           <div class="row">
             <button type="button" class="ok" data-act="approve">Approve (go live)</button>
             <button type="button" class="secondary" data-act="draft">Back to draft</button>
@@ -392,13 +396,36 @@ ${d.contactEmail ? "\nEmail: " + d.contactEmail : ""}</div>
       snap.forEach(doc => {
         const d = doc.data();
         const keys = d.residenceKeys || [];
+        const premium = d.premiumKeys || [];
         const div = document.createElement("div");
         div.className = "item";
+        const lines = keys.map((k, i) => {
+          const on = premium.indexOf(k) !== -1;
+          const name = (k.split("||")[0] || k);
+          return `<div class="row" style="align-items:center">
+            <span>${escapeHtml(name)}</span>
+            <button type="button" class="${on ? "ok" : "secondary"}" data-prem="${i}">${on ? "Premium on" : "Turn Premium on"}</button>
+          </div>`;
+        }).join("");
         div.innerHTML = `
           <div class="t">${escapeHtml(d.email || doc.id)}</div>
-          <div class="m">${keys.length} residence(s)</div>
-          <div class="body">${keys.map(k => escapeHtml((k.split("||")[0] || k))).join("\n")}</div>
+          <div class="m">${keys.length} residence(s) · ${premium.length} premium</div>
+          <div class="body">${lines || "No residences assigned."}</div>
           <div class="row"><button type="button" class="danger" data-del>Remove account mapping</button></div>`;
+        div.querySelectorAll("[data-prem]").forEach(btn => {
+          btn.onclick = async () => {
+            const key = keys[Number(btn.getAttribute("data-prem"))];
+            const fresh = await doc.ref.get();
+            let next = (fresh.exists && fresh.data().premiumKeys) || [];
+            next = next.filter(k => k !== key);
+            if (premium.indexOf(key) === -1) next.push(key);
+            await doc.ref.set({
+              premiumKeys: next,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            loadAccounts();
+          };
+        });
         div.querySelector("[data-del]").onclick = async () => {
           if (!confirm("Remove this landlord mapping?")) return;
           await doc.ref.delete();
@@ -438,7 +465,7 @@ ${d.contactEmail ? "\nEmail: " + d.contactEmail : ""}</div>
   }
 
   $("signOutBtn").onclick = () => auth.signOut();
-  $("refreshBtn").onclick = () => loadPending();
+  $("refreshBtn").onclick = () => { loadApplications(); loadPending(); loadAccounts(); };
 
   auth.onAuthStateChanged(async (user) => {
     if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL) await enter();
