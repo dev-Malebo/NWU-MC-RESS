@@ -1,20 +1,14 @@
-FindMyRes-NWU — 22 Dec 2026
+FindMyRes-NWU — 22 Dec 2026 (evening)
 
-Mahikeng
-- Map legend syntax fixed. All 630 residence pins cluster.
-- Mall markers: Morena Mall, Mega City, Mahikeng Mall (straight-line distance, not driving).
-- Nthabiseng Montshiwa Res (2026/M0538/4) stays off the catalogue, search and map.
-- Share links are findmyres.co.za/#slug. Old #r=, ?r= and ?res= links still open the card.
-- Bed filter (All / Single / Sharing) and Call button on each card.
-- Batch 11 galleries (cache ?v=20261220): Redline Collective (13, exterior first), Royal Tlou (19), Refilwe Letlotlo (36), New home students (15).
-  Photos go live after the Cloudinary upload of residences-batch-11.zip (cloud vwlkclvx, filename = public id).
+Map
+- On a phone the map key is a small "Map key" button. It no longer covers the map until you open it.
+- Distance chips and pin colours use driving distance by road (OpenStreetMap routes), not a straight line.
+- Mall distance is also by road.
 
-Potchefstroom — 669 accredited listings from the 2026 landlord list
-Vanderbijlpark — 290 accredited listings from the 2026 landlord list
-- Separate folders so the campuses do not mix. Mahikeng stays at the site root.
-- Search (name, street, area, accreditation), bed chips, suburb filter, 24 per page.
-- WhatsApp, Call, Directions (street address), one-tap Save into the same student portal.
-- Share: findmyres.co.za/potchefstroom/#slug and findmyres.co.za/vanderbijlpark/#slug.
-- Maps are Leaflet clusters around the campus. Pins are suburb centres with a small offset, not a surveyed front door.
+Lists
+- Mahikeng, Potchefstroom and Vanderbijlpark each have their own coloured campus button.
+- Filter by how far the residence is from campus: under 3 km, 3–6, 6–10, or over 10 km.
 
-Baillie Park, Grimbeek Park and SW are on the suburb lists but the 2026 spreadsheet has no rows for them.
+Photos still to upload to Cloudinary (cloud vwlkclvx, filename = public id)
+- Royal Tlou, Refilwe Letlotlo, New home students: not on Cloudinary yet.
+- Redline 01–05 are the old five photos. Upload the new 13 (overwrite 01–05) so the exterior is first.
