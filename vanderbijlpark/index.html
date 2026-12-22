@@ -266,7 +266,6 @@ function apply(resetPage) {
     const blob = (displayName(r) + " " + r.name + " " + r.address + " " + r.area + " " + r.accred).toLowerCase();
     return blob.includes(q);
   });
-  list.sort((a, b) => (a.km || 999) - (b.km || 999));
   render(list);
 }
 function fillAreas() {

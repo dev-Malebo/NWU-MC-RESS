@@ -6243,7 +6243,7 @@ function openFeedbackSheet() {
         });
 
         // Residences with photos first; otherwise keep original order
-        filtered = filtered.map((it,i)=>[it,i]).sort((a,b)=>{const pa=getPhotosFor(a[0]['Residence Name'],a[0]['Street Address'])?0:1, pb=getPhotosFor(b[0]['Residence Name'],b[0]['Street Address'])?0:1; const ka=getDistanceKm(a[0]), kb=getDistanceKm(b[0]); return pa-pb||ka-kb||a[1]-b[1];}).map(x=>x[0]);
+        filtered = filtered.map((it,i)=>[it,i]).sort((a,b)=>{const pa=getPhotosFor(a[0]['Residence Name'],a[0]['Street Address'])?0:1, pb=getPhotosFor(b[0]['Residence Name'],b[0]['Street Address'])?0:1; return pa-pb||a[1]-b[1];}).map(x=>x[0]);
         currentPage = 1;
         renderCards(filtered);
     }
