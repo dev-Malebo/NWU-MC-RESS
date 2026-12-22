@@ -6181,8 +6181,7 @@
     window.startEditReview = startEditReview;
 
     function formatRating(avg) {
-      const truncated = Math.floor((avg + 1e-9) * 10) / 10;
-      return truncated.toFixed(1);
+      return (Math.round((avg + Number.EPSILON) * 10) / 10).toFixed(1);
     }
 
     function paintFeedback() {
@@ -6233,7 +6232,7 @@
             </div>
           </div>`;
         }
-        comments.filter(c => c.userId !== currentUid).slice(0, 6).forEach(c => {
+        comments.filter(c => c.userId !== currentUid).forEach(c => {
           const when = c.at ? new Date(c.at).toLocaleDateString() : "";
           const stars = c.rating ? "★".repeat(c.rating) + " · " : "";
           html += `<div class="comment-item"><div class="c-meta">${stars}${escapeHtml(c.author || "Student")} · ${when}</div>${escapeHtml(c.text || "")}</div>`;
