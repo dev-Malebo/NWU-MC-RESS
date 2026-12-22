@@ -91,81 +91,166 @@
             text-align: center;
         }
 
-        /* toolbar card — purple accents */
+        /* toolbar — full-width search, then segmented filters */
         .toolbar-card {
-            background: white;
-            border-radius: 32px;
-            padding: 16px 24px;
-            margin-bottom: 32px;
-            box-shadow: 0 8px 20px rgba(79, 56, 124, 0.08);
+            background: #fff;
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 28px;
+            box-shadow: 0 1px 2px rgba(32, 18, 64, 0.04), 0 16px 40px rgba(45, 31, 84, 0.06);
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            border: 1px solid #e9deff;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid #ece7f6;
         }
-
-        .filters-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
+        .tool-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
             align-items: center;
         }
-
-        .search-wrapper {
-            position: relative;
+        .tool-filters {
+            display: grid;
+            grid-template-columns: auto auto minmax(200px, 1fr);
+            gap: 12px 14px;
+            align-items: end;
         }
-
+        .filter-block { min-width: 0; }
+        .filter-label {
+            display: block;
+            margin: 0 0 6px 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #8d82a8;
+        }
+        .search-wrapper { position: relative; min-width: 0; }
         #searchInput {
-            padding: 12px 18px 12px 42px;
-            border-radius: 60px;
-            border: 1px solid #d9cbfc;
-            background: #ffffff;
-            font-size: 0.9rem;
-            width: 260px;
-            transition: 0.2s;
+            width: 100%;
+            height: 46px;
+            padding: 0 16px 0 42px;
+            border-radius: 14px;
+            border: 1px solid #e7e1f3;
+            background: #f6f4fb;
+            font-size: 15px;
+            color: #1c1433;
+            transition: border-color .15s, box-shadow .15s, background .15s;
             outline: none;
+            font-family: inherit;
         }
-
+        #searchInput::placeholder { color: #948aaa; }
         #searchInput:focus {
-            border-color: #8b5cf6;
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+            border-color: #7c5cbf;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(107, 70, 192, 0.12);
         }
-
         .search-icon {
             position: absolute;
-            left: 16px;
+            left: 14px;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 1rem;
-            opacity: 0.6;
+            display: flex;
+            pointer-events: none;
+            color: #6b46c0;
         }
-
         #areaFilter {
-            padding: 12px 24px 12px 18px;
-            border-radius: 60px;
-            border: 1px solid #d9cbfc;
-            background: white;
-            font-weight: 500;
-            cursor: pointer;
-            font-size: 0.9rem;
-            outline: none;
-            color: #2d1f54;
-        }
-
-        #areaFilter:focus {
-            border-color: #8b5cf6;
-        }
-
-        .stats-badge {
-            background: #ede7ff;
-            padding: 8px 20px;
-            border-radius: 60px;
+            width: 100%;
+            height: 40px;
+            padding: 0 36px 0 12px;
+            border-radius: 12px;
+            border: 1px solid #e7e1f3;
+            background-color: #f6f4fb;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b46c0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
             font-weight: 600;
-            font-size: 0.85rem;
-            color: #3c2a70;
-            letter-spacing: -0.2px;
+            cursor: pointer;
+            font-size: 14px;
+            outline: none;
+            color: #241844;
+            appearance: none;
+            -webkit-appearance: none;
+            font-family: inherit;
+        }
+        #areaFilter:focus {
+            border-color: #7c5cbf;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(107, 70, 192, 0.12);
+        }
+        .seg {
+            display: flex;
+            align-items: stretch;
+            gap: 2px;
+            padding: 3px;
+            background: #f3f0f8;
+            border-radius: 12px;
+        }
+        .seg button {
+            flex: 1 1 auto;
+            border: 0;
+            background: transparent;
+            color: #3c3158;
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 1;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .seg button:hover { color: #1c1433; }
+        .seg button.on {
+            background: #241844;
+            color: #fff;
+            box-shadow: 0 1px 2px rgba(20, 10, 40, .22);
+        }
+        #distChips button[data-dist="3"]::before,
+        #distChips button[data-dist="6"]::before,
+        #distChips button[data-dist="10"]::before,
+        #distChips button[data-dist="far"]::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex: 0 0 7px;
+        }
+        #distChips button[data-dist="3"]::before { background: #16a34a; }
+        #distChips button[data-dist="6"]::before { background: #d97706; }
+        #distChips button[data-dist="10"]::before { background: #ea580c; }
+        #distChips button[data-dist="far"]::before { background: #ef4444; }
+        .stats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid #ece7f6;
+            background: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            color: #241844;
+            white-space: nowrap;
+        }
+        .stats-badge .icon { color: #6b46c0; }
+        @media (max-width: 980px) {
+            .tool-filters { grid-template-columns: 1fr 1fr; }
+            .area-block { grid-column: 1 / -1; }
+        }
+        @media (max-width: 680px) {
+            .toolbar-card { padding: 12px; border-radius: 16px; }
+            .tool-top { grid-template-columns: 1fr; }
+            .stats-badge { height: 36px; justify-self: start; padding: 0 12px; }
+            .tool-filters { grid-template-columns: 1fr; }
+            .seg button { padding: 10px 6px; font-size: 12.5px; }
+            #searchInput { font-size: 16px; }
         }
 
         /* grid system */
@@ -325,17 +410,6 @@
         @media (max-width: 680px) {
             body {
                 padding: 14px;
-            }
-            .toolbar-card {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .filters-group {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            #searchInput {
-                width: 100%;
             }
         }
 
@@ -1364,15 +1438,12 @@
 .campus-switch a.vc.on{background:#0f766e;color:#fff;border-color:#0f766e}
 .campus-switch .cc{font-size:.62rem;font-weight:800;letter-spacing:.03em;width:26px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.08)}
 .campus-switch a.on .cc{background:rgba(255,255,255,.22);color:#fff}
-#distChips button[data-dist="3"].on{background:#15803d;border-color:#15803d}
-#distChips button[data-dist="6"].on{background:#a16207;border-color:#a16207}
-#distChips button[data-dist="10"].on{background:#c2410c;border-color:#c2410c}
-#distChips button[data-dist="far"].on{background:#b91c1c;border-color:#b91c1c}
+#distChips button[data-dist="3"]::before{background:#16a34a}
+#distChips button[data-dist="6"]::before{background:#d97706}
+#distChips button[data-dist="10"]::before{background:#ea580c}
+#distChips button[data-dist="far"]::before{background:#ef4444}
 </style>
 <style>
-.bed-chips{display:flex;gap:6px;flex-wrap:wrap}
-.bed-chips button{border:1px solid #d9cbfc;background:#fff;color:#3b2a6b;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
-.bed-chips button.on{background:#6b46c0;color:#fff;border-color:#6b46c0}
 .call-btn{background:#fff;color:#2d1f54;border:1px solid #d9cbfc}
 </style>
 </head>
@@ -1418,28 +1489,39 @@
     </div>
 
     <div class="toolbar-card">
-        <div class="filters-group">
+        <div class="tool-top">
             <div class="search-wrapper">
                 <span class="search-icon"><i data-lucide="search" class="icon"></i></span>
-                <input type="text" id="searchInput" placeholder="Search name, address or accreditation">
+                <input type="text" id="searchInput" placeholder="Search name, street or accreditation" autocomplete="off" enterkeyhint="search">
             </div>
-            <div class="bed-chips" id="bedChips" role="group" aria-label="Bed type">
-                <button type="button" class="chip on" data-bed="all">All</button>
-                <button type="button" class="chip" data-bed="single">Single</button>
-                <button type="button" class="chip" data-bed="sharing">Sharing</button>
-            </div>
-            <div class="bed-chips" id="distChips" role="group" aria-label="Distance from campus by road">
-                <button type="button" class="chip on" data-dist="all">Any distance</button>
-                <button type="button" class="chip" data-dist="3">≤ 3 km</button>
-                <button type="button" class="chip" data-dist="6">3–6 km</button>
-                <button type="button" class="chip" data-dist="10">6–10 km</button>
-                <button type="button" class="chip" data-dist="far">> 10 km</button>
-            </div>
-            <select id="areaFilter">
-                <option value="all"><i data-lucide="map-pin" class="icon icon-sm"></i> All areas / suburbs</option>
-            </select>
+            <div class="stats-badge" id="statsDisplay">Loading…</div>
         </div>
-        <div class="stats-badge" id="statsDisplay"><i data-lucide="loader" class="icon icon-sm"></i> loading residences...</div>
+        <div class="tool-filters">
+            <div class="filter-block">
+                <span class="filter-label">Beds</span>
+                <div class="seg" id="bedChips" role="group" aria-label="Bed type">
+                    <button type="button" class="on" data-bed="all">All</button>
+                    <button type="button" data-bed="single">Single</button>
+                    <button type="button" data-bed="sharing">Sharing</button>
+                </div>
+            </div>
+            <div class="filter-block">
+                <span class="filter-label">Distance</span>
+                <div class="seg" id="distChips" role="group" aria-label="Distance from campus by road">
+                    <button type="button" class="on" data-dist="all">Any</button>
+                    <button type="button" data-dist="3">≤ 3 km</button>
+                    <button type="button" data-dist="6">3–6</button>
+                    <button type="button" data-dist="10">6–10</button>
+                    <button type="button" data-dist="far">10+ km</button>
+                </div>
+            </div>
+            <div class="filter-block area-block">
+                <span class="filter-label">Area</span>
+                <select id="areaFilter" aria-label="Filter by area">
+                    <option value="all">All areas, nearest first</option>
+                </select>
+            </div>
+        </div>
     </div>
 
     <div id="residencesGrid" class="res-grid">
