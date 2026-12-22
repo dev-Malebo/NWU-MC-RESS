@@ -460,6 +460,7 @@
         .gal-thumbs{display:flex;gap:4px;overflow-x:auto;padding:6px;background:#efe8ff}
         .gal-thumb{flex:0 0 auto;width:58px;height:42px;object-fit:cover;border-radius:6px;cursor:pointer;opacity:.65;border:2px solid transparent}
         .gal-thumb.active{opacity:1;border-color:#6b46c0}
+        .gal-thumb:not([src]){background:#e4dcf6}
         .lightbox{position:fixed;inset:0;background:rgba(15,8,30,.92);display:none;align-items:center;justify-content:center;z-index:1000}
         .lightbox.open{display:flex}
         .lightbox img{max-width:94vw;max-height:88vh;border-radius:8px}
@@ -4311,6 +4312,23 @@
     let pageSize = 24, currentPage = 1, lastFiltered = [];
     const galIndex = {};
     let lbName = null; let lbAddr = null;
+    const lazyIO = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const img = entry.target;
+            const full = img.getAttribute('data-src');
+            if (full) img.src = full;
+            img.removeAttribute('data-src');
+            lazyIO.unobserve(img);
+        });
+    }, { rootMargin: '400px 0px' }) : null;
+    function observeLazy(root) {
+        const scope = root || document;
+        scope.querySelectorAll('img[data-src]').forEach(img => {
+            if (lazyIO) lazyIO.observe(img);
+            else { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+        });
+    }
     function galleryThumbsHtml(p, c) {
         // Only put a small window of thumbs in the DOM (max 8) so pages stay fast
         const maxThumbs = 8;
@@ -4322,7 +4340,7 @@
         let html = '';
         for (let i = start; i < end; i++) {
             const x = p[i];
-            html += `<img class="gal-thumb${i === c ? ' active' : ''}" data-i="${i}" loading="lazy" decoding="async" src="${x.th}" alt="${escapeHtml(x.alt)}">`;
+            html += `<img class="gal-thumb${i === c ? ' active' : ''}" data-i="${i}" decoding="async" data-src="${x.th}" alt="${escapeHtml(x.alt)}">`;
         }
         return html;
     }
@@ -4349,7 +4367,7 @@
         const c = galIndex[key] || 0;
         // Sharp main image (full res). Thumbs strip still limited for speed.
         return `<div class="gallery" data-gname="${n}" data-gaddr="${escapeHtml(address || '')}">
-            <img class="gal-main" loading="lazy" decoding="async" src="${p[c].src}" alt="${escapeHtml(p[c].alt)}">
+            <img class="gal-main" loading="lazy" decoding="async" src="${p[c].th}" data-src="${p[c].src}" alt="${escapeHtml(p[c].alt)}">
             <button class="gal-nav gal-prev" aria-label="Previous photo">‹</button>
             <button class="gal-nav gal-next" aria-label="Next photo">›</button>
             <span class="gal-count">${c+1} / ${p.length}</span>
@@ -4367,11 +4385,11 @@
             if (g.dataset.gname !== name) return;
             if ((g.dataset.gaddr || '') !== addr) return;
             const m = g.querySelector('.gal-main');
-            if (m) { m.src = p[i].src; m.alt = p[i].alt; }
+            if (m) { m.src = p[i].src; m.alt = p[i].alt; m.removeAttribute('data-src'); }
             const count = g.querySelector('.gal-count');
             if (count) count.textContent = `${i+1} / ${p.length}`;
             const strip = g.querySelector('.gal-thumbs');
-            if (strip) strip.innerHTML = galleryThumbsHtml(p, i);
+            if (strip) { strip.innerHTML = galleryThumbsHtml(p, i); observeLazy(strip); }
         });
         if (lbName === name && (lbAddr || '') === addr) {
             const lbImg = document.getElementById('lbImg');
@@ -5878,6 +5896,7 @@
 
         requestAnimationFrame(() => {
             try { paintFeedback(); } catch (e) {}
+            observeLazy(gridContainer);
             if (window.lucide) lucide.createIcons();
         });
     }
