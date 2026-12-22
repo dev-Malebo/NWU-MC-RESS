@@ -6138,6 +6138,11 @@
     window.deleteMyReview = deleteMyReview;
     window.startEditReview = startEditReview;
 
+    function formatRating(avg) {
+      const truncated = Math.floor((avg + 1e-9) * 100) / 100;
+      return truncated.toFixed(2);
+    }
+
     function paintFeedback() {
       if (typeof paintSaveButtons === "function") paintSaveButtons();
       document.querySelectorAll(".stars").forEach(el => {
@@ -6155,15 +6160,16 @@
         const r = reviewsFor(key);
         if (!r || !r.count) { el.hidden = true; el.innerHTML = ""; return; }
         const avg = r.sum / r.count;
+        const shown = formatRating(avg);
         const pct = Math.max(0, Math.min(100, (avg / 5) * 100));
         el.hidden = false;
-        el.innerHTML = `<span class="star-row" aria-label="${avg.toFixed(1)} out of 5 stars"><span class="star-bg">★★★★★</span><span class="star-fg" style="width:${pct.toFixed(1)}%">★★★★★</span></span><span class="score">${avg.toFixed(1)}</span>`;
+        el.innerHTML = `<span class="star-row" aria-label="${shown} out of 5 stars"><span class="star-bg">★★★★★</span><span class="star-fg" style="width:${pct}%">★★★★★</span></span><span class="score">${shown}</span>`;
       });
       document.querySelectorAll("[data-avg-for]").forEach(el => {
         const key = el.getAttribute("data-avg-for");
         const r = reviewsFor(key);
         if (r && r.count) {
-          const avg = (r.sum / r.count).toFixed(1);
+          const avg = formatRating(r.sum / r.count);
           el.textContent = `★ ${avg} (${r.count} review${r.count > 1 ? "s" : ""})`;
         } else {
           el.textContent = reviewsLoaded ? "No reviews yet" : "Loading…";
