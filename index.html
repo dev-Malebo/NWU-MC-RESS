@@ -6594,7 +6594,7 @@ function openFeedbackSheet() {
   document.addEventListener('click',function(ev){
     var b=ev.target.closest&&ev.target.closest('.share-btn'); if(!b) return;
     ev.preventDefault();
-    var url=pageBase()+'#'+idForKey(b.dataset.share);
+    var url=pageBase()+'r/'+idForKey(b.dataset.share);
     var name=b.dataset.sname||"this residence";
     if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({title:name+' — FindMyRes-NWU',text:name+' is an NWU accredited residence.',url:url}).catch(function(){});return;}
     (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){toast('Link copied — '+url);},function(){prompt('Copy this link:',url);});
