@@ -125,7 +125,7 @@
         }
         .tool-filters {
             display: grid;
-            grid-template-columns: auto auto minmax(200px, 1fr);
+            grid-template-columns: auto auto auto minmax(160px, 1fr);
             gap: 12px 14px;
             align-items: end;
         }
@@ -254,7 +254,16 @@
             white-space: nowrap;
         }
         .stats-badge .icon { color: #6b46c0; }
-        @media (max-width: 980px) {
+        #rateChips button[data-rate="4"]::before,
+        #rateChips button[data-rate="3"]::before {
+            content: "★";
+            color: #d97706;
+            font-size: 12px;
+            line-height: 1;
+        }
+        #rateChips button.on[data-rate="4"]::before,
+        #rateChips button.on[data-rate="3"]::before { color: #fbbf24; }
+        @media (max-width: 1180px) {
             .tool-filters { grid-template-columns: 1fr 1fr; }
             .area-block { grid-column: 1 / -1; }
         }
@@ -1527,6 +1536,15 @@
                     <button type="button" data-dist="6">3–6</button>
                     <button type="button" data-dist="10">6–10</button>
                     <button type="button" data-dist="far">10+ km</button>
+                </div>
+            </div>
+            <div class="filter-block">
+                <span class="filter-label">Rating</span>
+                <div class="seg" id="rateChips" role="group" aria-label="Student rating">
+                    <button type="button" class="on" data-rate="all">Any</button>
+                    <button type="button" data-rate="4">4+</button>
+                    <button type="button" data-rate="3">3+</button>
+                    <button type="button" data-rate="rated">Rated</button>
                 </div>
             </div>
             <div class="filter-block area-block">
@@ -6003,10 +6021,14 @@
         });
         reviewsLoaded = true;
         paintFeedback();
+        const rateOn = document.querySelector('#rateChips button.on');
+        if (rateOn && rateOn.getAttribute('data-rate') !== 'all') applyFilters();
       } catch (err) {
         console.error("Firestore load error:", err);
         reviewsLoaded = true;
         paintFeedback();
+        const rateOn = document.querySelector('#rateChips button.on');
+        if (rateOn && rateOn.getAttribute('data-rate') !== 'all') applyFilters();
       }
     }
 
@@ -6253,6 +6275,15 @@ function openFeedbackSheet() {
             if (dist === '6' && !(km > 3 && km <= 6)) return false;
             if (dist === '10' && !(km > 6 && km <= 10)) return false;
             if (dist === 'far' && !(km > 10 && km < 900)) return false;
+            const rateBtn = document.querySelector('#rateChips button.on');
+            const rate = rateBtn ? rateBtn.getAttribute('data-rate') : 'all';
+            if (rate !== 'all' && typeof reviewsLoaded !== 'undefined' && reviewsLoaded) {
+                const rev = reviewsFor(residenceKey(item['Residence Name'], item['Street Address']));
+                const avg = rev && rev.count ? rev.sum / rev.count : 0;
+                if (rate === '4' && !(avg >= 4)) return false;
+                if (rate === '3' && !(avg >= 3)) return false;
+                if (rate === 'rated' && !(rev && rev.count > 0)) return false;
+            }
             return true;
         });
 
@@ -6310,6 +6341,12 @@ function openFeedbackSheet() {
         document.querySelectorAll('#distChips [data-dist]').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('#distChips [data-dist]').forEach(b => b.classList.toggle('on', b === btn));
+                applyFilters();
+            });
+        });
+        document.querySelectorAll('#rateChips [data-rate]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#rateChips [data-rate]').forEach(b => b.classList.toggle('on', b === btn));
                 applyFilters();
             });
         });
