@@ -586,13 +586,20 @@
             transition: color 0.12s, transform 0.12s;
         }
         .star:hover, .star.on {
-            color: #f5b301;
+            color: #e0a514;
             transform: scale(1.08);
         }
         .rating-avg {
-            font-size: 0.72rem;
-            color: #7c6b9e;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #a16207;
         }
+        .res-stars { display: flex; align-items: center; gap: 8px; margin: -2px 0 8px; }
+        .res-stars[hidden] { display: none; }
+        .star-row { position: relative; display: inline-block; font-size: 1.05rem; line-height: 1; letter-spacing: 1px; }
+        .star-bg { color: #ead9a4; }
+        .star-fg { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; color: #e0a514; }
+        .res-stars .score { font-size: .78rem; font-weight: 800; color: #a16207; letter-spacing: 0; }
         .comments-list {
             max-height: 120px;
             overflow-y: auto;
@@ -5723,6 +5730,7 @@
                     </div>`}
                     <div class="card-body">
                         <div class="res-title">${escapeHtml(name)}</div>
+                        <div class="res-stars" data-stars-for="${escapeAttr(rkey)}" hidden></div>
                         ${accredNum
                           ? `<div class="accred-badge"><i data-lucide="badge-check" class="icon"></i> Accredited <span class="accred-num">· ${escapeHtml(accredNum)}</span></div>`
                           : `<div class="accred-badge"><i data-lucide="badge-check" class="icon"></i> Accredited by NWU · 2026</div>`}
@@ -6141,6 +6149,15 @@
           html += `<button type="button" class="star ${i <= stars ? "on" : ""}" aria-label="${i} stars" onclick='setRating(${JSON.stringify(key)}, ${i})'>${i <= stars ? "★" : "☆"}</button>`;
         }
         el.innerHTML = html;
+      });
+      document.querySelectorAll("[data-stars-for]").forEach(el => {
+        const key = el.getAttribute("data-stars-for");
+        const r = reviewsFor(key);
+        if (!r || !r.count) { el.hidden = true; el.innerHTML = ""; return; }
+        const avg = r.sum / r.count;
+        const pct = Math.max(0, Math.min(100, (avg / 5) * 100));
+        el.hidden = false;
+        el.innerHTML = `<span class="star-row" aria-label="${avg.toFixed(1)} out of 5 stars"><span class="star-bg">★★★★★</span><span class="star-fg" style="width:${pct.toFixed(1)}%">★★★★★</span></span><span class="score">${avg.toFixed(1)}</span>`;
       });
       document.querySelectorAll("[data-avg-for]").forEach(el => {
         const key = el.getAttribute("data-avg-for");
