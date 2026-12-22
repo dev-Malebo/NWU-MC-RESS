@@ -1352,6 +1352,12 @@
 .campus-switch a:hover{background:#ede9fe}
 .campus-switch a.on{background:#6b46c0;color:#fff;border-color:#6b46c0}
 </style>
+<style>
+.bed-chips{display:flex;gap:6px;flex-wrap:wrap}
+.bed-chips button{border:1px solid #d9cbfc;background:#fff;color:#3b2a6b;border-radius:999px;padding:10px 14px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
+.bed-chips button.on{background:#6b46c0;color:#fff;border-color:#6b46c0}
+.call-btn{background:#fff;color:#2d1f54;border:1px solid #d9cbfc}
+</style>
 </head>
 <body>
 <div class="container">
@@ -1398,7 +1404,12 @@
         <div class="filters-group">
             <div class="search-wrapper">
                 <span class="search-icon"><i data-lucide="search" class="icon"></i></span>
-                <input type="text" id="searchInput" placeholder="Search by name or address...">
+                <input type="text" id="searchInput" placeholder="Search name, address or accreditation">
+            </div>
+            <div class="bed-chips" id="bedChips" role="group" aria-label="Bed type">
+                <button type="button" class="chip on" data-bed="all">All</button>
+                <button type="button" class="chip" data-bed="single">Single</button>
+                <button type="button" class="chip" data-bed="sharing">Sharing</button>
             </div>
             <select id="areaFilter">
                 <option value="all"><i data-lucide="map-pin" class="icon icon-sm"></i> All areas / suburbs</option>
@@ -1782,13 +1793,21 @@
         { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/tswelelo-house-06.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/tswelelo-house-06_t.jpg", alt: "Tswelelo House photo 6" },
         { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/tswelelo-house-07.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/tswelelo-house-07_t.jpg", alt: "Tswelelo House photo 7" },
       ],
-      // --- Redline Collective Accomodation ---
+      // --- Batch 11: Redline Collective Accomodation ---
       "Redline Collective Accomodation||4416 Motswetswejane Crersent  Unit 13 Mmabatho  North West  2735": [
-        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/redline-collective-accomodation-01.jpg?v=20261217", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/redline-collective-accomodation-01_t.jpg?v=20261217", alt: "Redline Collective Accomodation photo 1" },
-        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/redline-collective-accomodation-02.jpg?v=20261217", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/redline-collective-accomodation-02_t.jpg?v=20261217", alt: "Redline Collective Accomodation photo 2" },
-        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/redline-collective-accomodation-03.jpg?v=20261217", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/redline-collective-accomodation-03_t.jpg?v=20261217", alt: "Redline Collective Accomodation photo 3" },
-        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/redline-collective-accomodation-04.jpg?v=20261217", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/redline-collective-accomodation-04_t.jpg?v=20261217", alt: "Redline Collective Accomodation photo 4" },
-        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/redline-collective-accomodation-05.jpg?v=20261217", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/redline-collective-accomodation-05_t.jpg?v=20261217", alt: "Redline Collective Accomodation photo 5" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-01.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-01_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 1" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-02.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-02_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 2" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-03.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-03_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 3" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-04.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-04_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 4" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-05.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-05_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 5" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-06.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-06_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 6" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-07.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-07_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 7" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-08.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-08_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 8" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-09.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-09_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 9" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-10.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-10_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 10" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-11.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-11_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 11" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-12.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-12_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 12" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/redline-collective-accomodation-13.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/redline-collective-accomodation-13_t.jpg?v=20261220", alt: "Redline Collective Accomodation photo 13" },
       ],
       // --- Lesego Residence ---
       "Lesego Residence||03 Makgetla view Mmabatho  North West  2735": [
@@ -2944,6 +2963,86 @@
         { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/sweetmeis-pty-17.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/sweetmeis-pty-17_t.jpg", alt: "Sweetmeis PTY photo 17" },
         { src: "https://res.cloudinary.com/vwlkclvx/image/upload/f_auto,q_auto/sweetmeis-pty-18.jpg", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_480,f_auto,q_auto/sweetmeis-pty-18_t.jpg", alt: "Sweetmeis PTY photo 18" },
       ],
+      // --- Batch 11: Royal Tlou Country Estate ---
+      "Royal Tlou Country Estate||ERF 30 SEITSHIRO STREET  Royal Tlou Country Estate Ramatlabama  North West  2756": [
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-01.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-01_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 1" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-02.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-02_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 2" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-03.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-03_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 3" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-04.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-04_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 4" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-05.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-05_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 5" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-06.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-06_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 6" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-07.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-07_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 7" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-08.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-08_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 8" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-09.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-09_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 9" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-10.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-10_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 10" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-11.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-11_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 11" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-12.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-12_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 12" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-13.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-13_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 13" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-14.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-14_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 14" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-15.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-15_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 15" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-16.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-16_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 16" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-17.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-17_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 17" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-18.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-18_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 18" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/royal-tlou-country-estate-19.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/royal-tlou-country-estate-19_t.jpg?v=20261220", alt: "Royal Tlou Country Estate photo 19" },
+      ],
+      // --- Batch 11: Refilwe Letlotlo Properties ---
+      "Refilwe Letlotlo Properties||1756 Motlhamme Street  Unit 8 Mmabatho  North West  2735": [
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-01.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-01_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 1" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-02.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-02_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 2" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-03.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-03_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 3" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-04.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-04_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 4" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-05.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-05_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 5" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-06.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-06_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 6" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-07.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-07_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 7" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-08.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-08_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 8" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-09.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-09_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 9" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-10.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-10_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 10" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-11.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-11_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 11" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-12.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-12_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 12" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-13.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-13_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 13" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-14.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-14_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 14" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-15.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-15_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 15" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-16.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-16_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 16" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-17.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-17_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 17" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-18.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-18_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 18" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-19.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-19_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 19" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-20.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-20_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 20" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-21.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-21_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 21" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-22.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-22_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 22" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-23.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-23_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 23" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-24.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-24_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 24" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-25.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-25_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 25" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-26.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-26_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 26" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-27.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-27_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 27" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-28.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-28_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 28" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-29.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-29_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 29" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-30.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-30_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 30" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-31.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-31_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 31" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-32.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-32_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 32" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-33.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-33_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 33" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-34.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-34_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 34" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-35.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-35_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 35" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/refilwe-letlotlo-36.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/refilwe-letlotlo-36_t.jpg?v=20261220", alt: "Refilwe Letlotlo Properties photo 36" },
+      ],
+      // --- Batch 11: New home students accommodation ---
+      "New home students accommodation||291 morena manor  Kingfisher street extension 39 Mafikeng  North west  2735": [
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-01.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-01_t.jpg?v=20261220", alt: "New home students accommodation photo 1" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-02.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-02_t.jpg?v=20261220", alt: "New home students accommodation photo 2" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-03.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-03_t.jpg?v=20261220", alt: "New home students accommodation photo 3" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-04.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-04_t.jpg?v=20261220", alt: "New home students accommodation photo 4" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-05.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-05_t.jpg?v=20261220", alt: "New home students accommodation photo 5" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-06.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-06_t.jpg?v=20261220", alt: "New home students accommodation photo 6" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-07.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-07_t.jpg?v=20261220", alt: "New home students accommodation photo 7" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-08.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-08_t.jpg?v=20261220", alt: "New home students accommodation photo 8" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-09.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-09_t.jpg?v=20261220", alt: "New home students accommodation photo 9" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-10.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-10_t.jpg?v=20261220", alt: "New home students accommodation photo 10" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-11.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-11_t.jpg?v=20261220", alt: "New home students accommodation photo 11" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-12.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-12_t.jpg?v=20261220", alt: "New home students accommodation photo 12" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-13.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-13_t.jpg?v=20261220", alt: "New home students accommodation photo 13" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-14.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-14_t.jpg?v=20261220", alt: "New home students accommodation photo 14" },
+        { src: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_1600,f_auto,q_auto/new-home-students-15.jpg?v=20261220", th: "https://res.cloudinary.com/vwlkclvx/image/upload/c_limit,w_400,f_auto,q_auto/new-home-students-15_t.jpg?v=20261220", alt: "New home students accommodation photo 15" },
+      ],
+
     };;;
     const RESIDENCE_PHOTOS = {
       "Mannini Student Accommodation": [
@@ -6781,7 +6880,7 @@
                         <div class="contact-row">
                             <button type="button" class="save-btn" data-save-key="${escapeAttr(rkey)}" data-save-name="${escapeAttr(name)}" data-save-addr="${escapeAttr(address)}" data-save-phone="${escapeAttr(rawPhone)}" data-save-email="${escapeAttr(rawEmail)}" title="Save to your student portal" aria-label="Save ${escapeAttr(name)} to my list"><i data-lucide="heart" class="icon"></i> <span>Save</span></button>
                             <button type="button" class="save-btn share-btn" data-share="${escapeAttr(rkey)}" data-sname="${escapeAttr(name)}" title="Copy a direct link to this residence"><i data-lucide="link" class="icon"></i> Share</button>
-                            ${hasValidPhone && whatsappLink ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" class="wa-btn"><i data-lucide="message-circle" class="icon"></i> WhatsApp</a>` : ''}
+                            ${hasValidPhone && whatsappLink ? `<a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" class="wa-btn"><i data-lucide="message-circle" class="icon"></i> WhatsApp</a><a href="tel:+${(whatsappLink.match(/wa\.me\/(\d+)/)||[])[1]||''}" class="call-btn wa-btn"><i data-lucide="phone" class="icon"></i> Call</a>` : ''}
                             ${hasValidEmail && emailLink ? `<a href="${emailLink}" class="email-btn"><i data-lucide="mail" class="icon"></i> Email</a>` : ''}
                             <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" class="dir-btn"><i data-lucide="navigation" class="icon"></i> Get directions</a>
                         </div>
@@ -7295,11 +7394,16 @@ function openFeedbackSheet() {
         let filtered = residencesMaster.filter(item => {
             const name = (item['Residence Name'] || '').toLowerCase();
             const addr = (item['Street Address'] || '').toLowerCase();
-            if (searchTerm && !(name.includes(searchTerm) || addr.includes(searchTerm))) return false;
-            
+            const accred = (item['Accreditation Number'] || '').toLowerCase();
+            if (searchTerm && !(name.includes(searchTerm) || addr.includes(searchTerm) || accred.includes(searchTerm))) return false;
             const area = extractArea(item['Street Address'] || '');
             if (selectedArea !== 'all' && area !== selectedArea) return false;
-            
+            const bedBtn = document.querySelector('#bedChips button.on');
+            const bed = bedBtn ? bedBtn.getAttribute('data-bed') : 'all';
+            const single = parseInt(item['Single'] || '0', 10) || 0;
+            const sharing = parseInt(item['Sharing'] || '0', 10) || 0;
+            if (bed === 'single' && single <= 0) return false;
+            if (bed === 'sharing' && sharing <= 0) return false;
             return true;
         });
 
@@ -7348,6 +7452,12 @@ function openFeedbackSheet() {
         const areaSelect = document.getElementById('areaFilter');
         if (searchInput) searchInput.addEventListener('input', applyFilters);
         if (areaSelect) areaSelect.addEventListener('change', applyFilters);
+        document.querySelectorAll('#bedChips [data-bed]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#bedChips [data-bed]').forEach(b => b.classList.toggle('on', b === btn));
+                applyFilters();
+            });
+        });
     }
     
     init();
@@ -7411,36 +7521,60 @@ function openFeedbackSheet() {
 <div id="shareToast"></div>
 <script>
 (function(){
-  function base(){return location.origin+location.pathname;}
-  function toast(m){var e=document.getElementById('shareToast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},2600);}
+  function pageBase(){
+    var p = location.pathname.replace(/index\.html$/, "");
+    if (p.charAt(p.length-1) !== "/") p += "/";
+    return location.origin + p;
+  }
+  function toast(m){var e=document.getElementById('shareToast'); if(!e) return; e.textContent=m; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(function(){e.style.display='none'},2600);}
+  function slugify(text){
+    var s = String(text||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+    return (s.slice(0,48) || "residence");
+  }
+  function displayName(r){
+    var n = String(r['Residence Name']||"").trim();
+    if (!n || n==="0" || n.toLowerCase()==="none" || n.toLowerCase()==="n/a") return String(r['Street Address']||"residence").split(",")[0];
+    return n;
+  }
   function shortId(key){
     var h=2166136261;
     for(var i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619);}
     return (h>>>0).toString(36);
   }
-  function shareMap(){
+  function rows(){ return (typeof residencesMaster==='undefined') ? [] : residencesMaster; }
+  function slugMap(){
     var map={}, used={};
-    (typeof residencesMaster==='undefined'?[]:residencesMaster).forEach(function(r){
+    rows().forEach(function(r){
       var key=(r['Residence Name']||'')+'||'+(r['Street Address']||'');
-      var id=shortId(key), n=2;
-      while(used[id]&&used[id]!==key) id=shortId(key)+(n++);
+      var base=slugify(displayName(r)), id=base, n=2;
+      while(used[id] && used[id]!==key){ id=base+"-"+n; n++; }
       used[id]=key;
-      map[id]={key:key, name:r['Residence Name']||''};
+      map[id]={key:key, name:displayName(r)};
     });
     return map;
   }
-  function idFor(key){
-    var map=shareMap();
-    for(var k in map) if(map[k].key===key) return k;
-    return shortId(key);
+  function idForKey(key){
+    var map=slugMap();
+    for (var k in map) if (map[k].key===key) return k;
+    return slugify(key.split("||")[0]);
+  }
+  function fnvMap(){
+    var map={}, used={};
+    rows().forEach(function(r){
+      var key=(r['Residence Name']||'')+'||'+(r['Street Address']||'');
+      var id=shortId(key), n=2;
+      while(used[id] && used[id]!==key) id=shortId(key)+(n++);
+      used[id]=key; map[id]={key:key, name:displayName(r)};
+    });
+    return map;
   }
   document.addEventListener('click',function(ev){
     var b=ev.target.closest&&ev.target.closest('.share-btn'); if(!b) return;
     ev.preventDefault();
-    var url=base()+'#r='+idFor(b.dataset.share);
-    var name=b.dataset.sname;
-    if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({title:name+' — FindMyRes',text:name+' is an NWU accredited residence. View photos and contact details:',url:url}).catch(function(){});return;}
-    (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){toast('Link copied — paste it anywhere to advertise '+name);},function(){prompt('Copy this link:',url);});
+    var url=pageBase()+'#'+idForKey(b.dataset.share);
+    var name=b.dataset.sname||"this residence";
+    if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({title:name+' — FindMyRes-NWU',text:name+' is an NWU accredited residence.',url:url}).catch(function(){});return;}
+    (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){toast('Link copied — '+url);},function(){prompt('Copy this link:',url);});
   });
   function openCard(key, name){
     var s=document.getElementById('searchInput');
@@ -7455,14 +7589,21 @@ function openFeedbackSheet() {
   var legacy=params.get('res');
   var hash=(location.hash||'').replace(/^#/,'');
   var short=params.get('r')||(hash.indexOf('r=')===0?decodeURIComponent(hash.slice(2)):'');
-  if(legacy) openCard(legacy, legacy.split('||')[0]);
+  if(legacy) openCard(decodeURIComponent(legacy), decodeURIComponent(legacy).split('||')[0]);
   else if(short){
     function goShort(){
       if(typeof residencesMaster==='undefined'||!residencesMaster.length) return setTimeout(goShort,150);
-      var hit=shareMap()[short];
+      var hit=fnvMap()[short];
       if(hit) openCard(hit.key, hit.name);
     }
     goShort();
+  } else if(hash){
+    function goSlug(){
+      if(typeof residencesMaster==='undefined'||!residencesMaster.length) return setTimeout(goSlug,150);
+      var hit=slugMap()[decodeURIComponent(hash)];
+      if(hit) openCard(hit.key, hit.name);
+    }
+    goSlug();
   }
 })();
 </script>
