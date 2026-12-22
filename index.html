@@ -6139,8 +6139,8 @@
     window.startEditReview = startEditReview;
 
     function formatRating(avg) {
-      const truncated = Math.floor((avg + 1e-9) * 100) / 100;
-      return truncated.toFixed(2);
+      const truncated = Math.floor((avg + 1e-9) * 10) / 10;
+      return truncated.toFixed(1);
     }
 
     function paintFeedback() {
